@@ -365,6 +365,8 @@ class AdminMenuHandler
                 continue;
             }
 
+            do_action('fluent_snippets/snippet_imported', $createdSnippet);
+
             $createdSnippts[] = [
                 'name'       => $name,
                 'is_success' => 'yes',
