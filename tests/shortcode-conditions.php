@@ -43,6 +43,9 @@ function apply_filters($tag, $value) { return $value; }
 function add_action() {}
 function current_time($type) { return $type === 'timestamp' ? time() : date('Y-m-d H:i:s'); }
 function add_filter() {}
+function trailingslashit($string) { return untrailingslashit($string) . '/'; }
+function home_url($path = '') { return 'https://example.test/' . $path; }
+function add_query_arg($args, $url) { return $url; }
 function add_shortcode() {}
 function is_wp_error($thing) { return $thing instanceof \WP_Error; }
 function sanitize_file_name($name) { return preg_replace('/[^a-zA-Z0-9._-]/', '', $name); }
@@ -116,6 +119,12 @@ $dates = function ($from, $to) {
 };
 writeShortcodeSnippet('8-this-month.php', $dates('-20 days', '+20 days'));
 writeShortcodeSnippet('9-last-month.php', $dates('-40 days', '-20 days'));
+$url = function ($value) {
+    return ['status' => 'yes', 'run_if' => 'assertive', 'items' => [[['source' => ['page', 'url'], 'operator' => 'contains', 'value' => $value]]]];
+};
+$wp = (object)['request' => 'page-10'];
+writeShortcodeSnippet('10-url-zero.php', $url('0'));
+writeShortcodeSnippet('11-url-empty.php', $url(''));
 
 $admin = ['administrator'];
 $subscriber = ['subscriber'];
@@ -136,6 +145,8 @@ foreach ([
     ['not CRM contacts, not a contact', '7-not-contacts.php', null, true],
     ['date range around today', '8-this-month.php', null, true],
     ['date range in the past', '9-last-month.php', null, false],
+    ['URL contains 0', '10-url-zero.php', null, true],
+    ['URL rule with no value', '11-url-empty.php', null, false],
 ] as $case) {
     [$label, $fileName, $viewer_, $expectRun] = $case;
     $contact = $case[4] ?? null;

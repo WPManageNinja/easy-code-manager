@@ -409,6 +409,12 @@ export default {
                         return;
                     }
 
+                    const lastPage = response.snippets.last_page || 1;
+                    if (this.paginate.page > lastPage) {
+                        this.paginate.page = lastPage;
+                        return this.getSnippets();
+                    }
+
                     this.pausedSnippets = response.paused || [];
 
                     // The paused ones arrive whole, so that list needs no pages.
@@ -492,6 +498,11 @@ export default {
             })
                 .then(response => {
                     this.$notify.success(response.message);
+
+                    // The snippet has left the filter, so one from the next page moves up.
+                    if (this.selectedStatus && this.paginate.total > this.paginate.per_page) {
+                        this.getSnippets();
+                    }
                 })
                 .catch((errors) => {
                     this.$handleError(errors);

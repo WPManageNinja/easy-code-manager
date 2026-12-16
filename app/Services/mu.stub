@@ -75,9 +75,15 @@ class FluentSnippetCondition
 
     private function evaluateCondition($condition)
     {
-        if (empty($condition['source']) || empty($condition['operator']) || empty($condition['value'])) {
+        if (empty($condition['source']) || empty($condition['operator'])) {
             return false;
         }
+
+        // "0" is empty to PHP, and a valid thing to look for in a URL.
+        if (empty($condition['value']) && (!isset($condition['value']) || $condition['value'] !== '0')) {
+            return false;
+        }
+
         $source = $condition['source'][0];
 
         switch ($source) {
