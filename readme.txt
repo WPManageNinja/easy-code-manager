@@ -176,6 +176,7 @@ Quite the opposite. Unlike other code snippets plugins, FluentSnippets does not 
 
 = Unreleased =
 - Fixed Contact Lists conditions so snippets can match a FluentCRM contact's saved list memberships.
+- Fixed the Taxonomy Term Page condition showing only the last term in each taxonomy.
 
 = 10.58 - Oct 23, 2026 =
 - Fixed a bug where, after moving from one snippet's edit page to another without reloading (by changing the address, or with back/forward), saving wrote the first snippet over the second. The edit page now loads the snippet in the address, and saving always writes back to the snippet that was loaded
@@ -263,8 +264,8 @@ Quite the opposite. Unlike other code snippets plugins, FluentSnippets does not 
 * Enhancement: Updated ACE Editor to v1.4.12
 * Enhancement: Improve snippet manager
 * Enhancement: Add placeholder option
-* Added: Option to disable auto-indent
-* Added: New language modes
+- Added: Option to disable auto-indent
+- Added: New language modes
 * Fix: Double space being converted to dot on mobile keyboards
 * Fix: Backspace not working with some mobile keyboards
 
