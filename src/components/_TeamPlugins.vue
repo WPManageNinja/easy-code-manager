@@ -6,10 +6,6 @@
             </div>
         </div>
         <div class="box_body">
-            <p class="fss_team_lead">
-                {{ $t('Team_Plugins_Intro') }}
-            </p>
-
             <ul class="fss_team_grid">
                 <li v-for="plugin in plugins" :key="plugin.slug" class="fss_team_item">
                     <img v-if="plugin.icon && !plugin.iconFailed" class="fss_team_icon" :src="plugin.icon"
@@ -32,7 +28,7 @@
                             {{ $t('Active') }}
                         </span>
 
-                        <el-button v-else-if="canRunFlow(plugin)" size="small" :loading="!!plugin.busy"
+                        <el-button v-else-if="canRunFlow(plugin)" :loading="!!plugin.busy"
                                    :disabled="!!plugin.busy" @click="start(plugin)">
                             {{ busyLabel(plugin) || actionLabel(plugin) }}
                         </el-button>

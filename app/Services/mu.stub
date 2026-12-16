@@ -75,9 +75,15 @@ class FluentSnippetCondition
 
     private function evaluateCondition($condition)
     {
-        if (empty($condition['source']) || empty($condition['operator']) || empty($condition['value'])) {
+        if (empty($condition['source']) || empty($condition['operator'])) {
             return false;
         }
+
+        // "0" is empty to PHP, and a valid thing to look for in a URL.
+        if (empty($condition['value']) && (!isset($condition['value']) || $condition['value'] !== '0')) {
+            return false;
+        }
+
         $source = $condition['source'][0];
 
         switch ($source) {
@@ -120,7 +126,8 @@ class FluentSnippetCondition
         }
 
         if ($key == 'exists') {
-            return !!fluentcrm_get_current_contact();
+            $isContact = !!fluentcrm_get_current_contact();
+            return $value === 'no' ? !$isContact : $isContact;
         }
 
         if ($key == 'tags_ids') {
@@ -515,6 +522,22 @@ class CodeRunner
         array_pop(self::$runningSnippets);
     }
 
+    /**
+     * Is this request a save by someone who may write snippets?
+     *
+     * Asks for the same capabilities as saving itself, which differ from manage_options
+     * on a network.
+     *
+     * @return bool
+     */
+    public static function isSaveRequest()
+    {
+        return isset($_REQUEST['fluent_saving_snippet_name'])
+            && function_exists('wp_get_current_user')
+            && current_user_can('install_plugins')
+            && current_user_can('unfiltered_html');
+    }
+
     public function __construct()
     {
         $this->storageDir = $this->resolveStorageDir();
@@ -638,11 +661,11 @@ class CodeRunner
             ],
         ];
 
+        $savingSnippet = self::isSaveRequest() ? $_REQUEST['fluent_saving_snippet_name'] : null;
+
         foreach ($snippets as $fileName => $snippet) {
-            if (isset($_REQUEST['fluent_saving_snippet_name'])) {
-                if ($_REQUEST['fluent_saving_snippet_name'] === $fileName && current_user_can('manage_options')) {
-                    continue;
-                }
+            if ($savingSnippet === $fileName) {
+                continue;
             }
 
             if ($errorFiles && isset($errorFiles[$fileName])) {

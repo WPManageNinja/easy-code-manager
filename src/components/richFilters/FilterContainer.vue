@@ -1,26 +1,13 @@
 <template>
     <div class="fc_rich_container">
-        <div class="fc_rich_wrap">
-            <div v-for="(rich_filter, filterIndex) in advanced_filters" :key="filterIndex">
-                <div class="fc_rich_filter">
-                    <rich-filters :filterOptions="filterOptions" :add_label="add_label" @maybeRemove="maybeRemoveGroup(filterIndex)" :items="rich_filter"/>
-                </div>
-                <div class="fc_cond_or">
-                    <em>{{$t('OR')}}</em>
-                </div>
-            </div>
-        </div>
-        <!--
-            "OR" adds another group of conditions. As an <em> with a click handler it could
-            not be tabbed to or activated with a key, and was announced as emphasised text
-            rather than as the control it is - so a keyboard user could build one group of
-            conditions and never a second.
-        -->
-        <div class="fc_cond_or">
-            <button type="button" class="fc_cond_add" @click="addConditionGroup()"
-                    :aria-label="$t('Add another condition group')"><i
-                class="el-icon-plus" aria-hidden="true"></i> {{$t('OR')}}</button>
-        </div>
+        <template v-for="(rich_filter, filterIndex) in advanced_filters" :key="filterIndex">
+            <div v-if="filterIndex > 0" class="fc_cond_or">{{ $t('or') }}</div>
+            <rich-filters :filterOptions="filterOptions" :items="rich_filter"
+                          :removable="advanced_filters.length > 1" @maybeRemove="maybeRemoveGroup(filterIndex)"/>
+        </template>
+        <button type="button" class="fsnip_text_button fc_cond_add" @click="addConditionGroup()">
+            <span aria-hidden="true">+</span> {{ $t('Add another group') }}
+        </button>
     </div>
 </template>
 
@@ -39,10 +26,6 @@ export default {
             default: function () {
                 return [[]];
             }
-        },
-        add_label: {
-            type: String,
-            default: 'Rich_Filters_Add_Label'
         },
         filterOptions: {
             type: Array,

@@ -10,7 +10,7 @@
         :class="'fsnip_code fsnip_code_'+langType"
         v-model="code"
         :placeholder="placeholder"
-        :autofocus="canEdit"
+        :autofocus="canEdit && autofocus"
         :disabled="!canEdit"
         :indent-with-tab="true"
         :tab-size="4"
@@ -45,9 +45,34 @@
 import {Codemirror} from 'vue-codemirror'
 import {php} from '@codemirror/lang-php'
 import {css} from '@codemirror/lang-css'
-import { EditorView } from "@codemirror/view";
+import {Decoration, EditorView, GutterMarker, gutterLineClass} from '@codemirror/view'
+import {RangeSet, StateField} from '@codemirror/state'
 import {javascript} from '@codemirror/lang-javascript'
 import {oneDark} from '@codemirror/theme-one-dark'
+
+const errorLineText = Decoration.line({class: 'fsnip_code_error_line'});
+const errorLineNumber = new (class extends GutterMarker {
+    elementClass = 'fsnip_code_error_number'
+})();
+
+/*
+ * Marks the line PHP reported. A state field rather than a fixed decoration so the mark
+ * stays on its line while the lines above it are edited.
+ */
+function markErrorLine(lineNumber) {
+    const track = (marker, facet) => StateField.define({
+        create: state => lineNumber > state.doc.lines
+            ? RangeSet.empty
+            : RangeSet.of([marker.range(state.doc.line(lineNumber).from)]),
+        update: (marks, transaction) => marks.map(transaction.changes),
+        provide: field => facet.from(field)
+    });
+
+    return [
+        track(errorLineText, EditorView.decorations),
+        track(errorLineNumber, gutterLineClass)
+    ];
+}
 
 export default {
     name: 'CodeEditor',
@@ -64,6 +89,14 @@ export default {
             type: Object,
             default: () => {
             }
+        },
+        autofocus: {
+            type: Boolean,
+            default: true
+        },
+        errorLine: {
+            type: Number,
+            default: 0
         }
     },
     computed: {
@@ -92,6 +125,9 @@ export default {
     watch: {
         code() {
             this.$emit('update:modelValue', this.code)
+        },
+        errorLine() {
+            this.extensions = this.buildExtensions();
         },
         langType() {
             this.appReady = false;
@@ -161,6 +197,7 @@ export default {
             return [
                 lang,
                 oneDark,
+                this.errorLine > 0 ? markErrorLine(this.errorLine) : [],
                 EditorView.lineWrapping,
                 EditorView.contentAttributes.of({
                     'aria-label': this.editorLabel(),

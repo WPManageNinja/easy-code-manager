@@ -1,65 +1,45 @@
 <template>
     <div class="box_wrapper">
         <div class="box">
-            <div class="box_header">
-                <div class="box_head">
-                    <!--
-                        The screen's heading. It is hidden because the breadcrumb beside it
-                        already says the same thing on screen - but a breadcrumb is a list of
-                        links, so without this the page had no heading at all and did not
-                        appear in the outline a screen reader navigates by.
-                    -->
-                    <h1 class="fsnip_sr_only">{{ $t('Create new snippet') }}</h1>
-                    <el-breadcrumb separator="/">
-                        <el-breadcrumb-item :to="{ name: 'dashboard' }">{{ $t('Code Snippets') }}</el-breadcrumb-item>
-                        <el-breadcrumb-item>
-                            {{ $t('Create New') }}
-                        </el-breadcrumb-item>
-                    </el-breadcrumb>
-                </div>
-                <div v-if="snippet && canEdit" class="box_actions">
+            <snippet-heading :is_new="true" :meta="snippet.meta" :errors="errors" :saving="saving">
+                <div v-if="canEdit" class="box_actions">
                     <el-button @click="saveCode()" :disabled="saving" v-loading="saving" type="primary">
                         {{ $t('Create Snippet') }}
                     </el-button>
                 </div>
-            </div>
-            <div class="box_body">
-                <snippet-form v-if="appLoaded" :errors="errors" :is_new="true" :snippet="snippet">
-                    <template v-slot:code_editor_before>
-                        <el-form-item :label="$t('Snippet Type')">
-                            <el-radio-group @change="snippetTypeChanged()" v-model="snippet.meta.type">
-                                <el-radio v-for="(snippetType, type) in appVars.snippet_types" :key="snippetType.value"
-                                          :value="snippetType.value">
-                                    <span class="custom-tabs-label">
-                                              {{ snippetType.label }}
-                                        <span :class="'fsn_'+snippetType.value.toLowerCase()" class="fsn_label">
-                                            {{ getLangLabelName(snippetType.value) }}
-                                        </span>
-                                    </span>
-                                </el-radio>
-                            </el-radio-group>
-                        </el-form-item>
-                    </template>
-                </snippet-form>
-            </div>
+            </snippet-heading>
+            <snippet-form :errors="errors" :is_new="true" :snippet="snippet">
+                <template v-slot:code_editor_before>
+                    <el-form-item class="fsnip_type_picker" :label="$t('Snippet Type')">
+                        <el-radio-group @change="snippetTypeChanged()" v-model="snippet.meta.type">
+                            <el-radio v-for="snippetType in appVars.snippet_types" :key="snippetType.value"
+                                      :value="snippetType.value">
+                                {{ snippetType.label }}
+                                <span :class="'fsn_'+snippetType.value.toLowerCase()" class="fsn_label">
+                                    {{ getLangLabelName(snippetType.value) }}
+                                </span>
+                            </el-radio>
+                        </el-radio-group>
+                    </el-form-item>
+                </template>
+            </snippet-form>
         </div>
     </div>
 </template>
 
 <script type="text/babel">
 import SnippetForm from './_SnippetForm.vue'
-import CodeEditor from './_CodeEditor.vue'
+import SnippetHeading from './_SnippetHeading.vue'
 import Errors from '../Bits/Errors.js'
 
 export default {
     name: 'CreateSnippet',
     components: {
         SnippetForm,
-        CodeEditor
+        SnippetHeading
     },
     data() {
         return {
-            loading: false,
             snippet: {
                 code: '',
                 meta: {
@@ -72,7 +52,6 @@ export default {
                     priority: 10
                 }
             },
-            appLoaded: true,
             saving: false,
             errors: new Errors()
         }
@@ -142,10 +121,6 @@ export default {
                 .finally(() => {
                     this.saving = false;
                 });
-        },
-        toggleStatus() {
-            this.snippet.meta.status = (this.snippet.meta.status == 'published') ? 'draft' : 'published';
-            this.saveCode();
         },
         snippetTypeChanged() {
             const type = this.snippet.meta.type;

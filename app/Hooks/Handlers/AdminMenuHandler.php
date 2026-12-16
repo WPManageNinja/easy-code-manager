@@ -450,6 +450,7 @@ class AdminMenuHandler
 
         wp_localize_script('fluent_snippets_app', 'fluentSnippetAdmin', [
             'slug'                       => 'fluent-snippets',
+            'version'                    => FLUENT_SNIPPETS_PLUGIN_VERSION,
             'nonce'                      => wp_create_nonce('fluent-snippets'),
             'ajax_url'                   => admin_url('admin-ajax.php'),
             'rest'                       => [
@@ -632,8 +633,8 @@ class AdminMenuHandler
                         'type'        => 'single_assert_option',
                         'is_multiple' => false,
                         'options'     => [
-                            'yes' => 'True',
-                            'no'  => 'False'
+                            'yes' => __('Yes', 'easy-code-manager'),
+                            'no'  => __('No', 'easy-code-manager')
                         ]
                     ],
                     [
@@ -754,8 +755,8 @@ class AdminMenuHandler
                         'type'        => 'single_assert_option',
                         'is_multiple' => false,
                         'options'     => [
-                            'yes' => 'True',
-                            'no'  => 'False'
+                            'yes' => __('Yes', 'easy-code-manager'),
+                            'no'  => __('No', 'easy-code-manager')
                         ]
                     ],
                     [

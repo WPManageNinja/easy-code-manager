@@ -46,6 +46,22 @@ class CodeRunner
         array_pop(self::$runningSnippets);
     }
 
+    /**
+     * Is this request a save by someone who may write snippets?
+     *
+     * Asks for the same capabilities as saving itself, which differ from manage_options
+     * on a network.
+     *
+     * @return bool
+     */
+    public static function isSaveRequest()
+    {
+        return isset($_REQUEST['fluent_saving_snippet_name'])
+            && function_exists('wp_get_current_user')
+            && current_user_can('install_plugins')
+            && current_user_can('unfiltered_html');
+    }
+
     public function __construct()
     {
         $this->storageDir = \FluentSnippets\App\Helpers\Helper::getStorageDir();
@@ -95,11 +111,11 @@ class CodeRunner
             ],
         ];
 
+        $savingSnippet = self::isSaveRequest() ? $_REQUEST['fluent_saving_snippet_name'] : null;
+
         foreach ($snippets as $fileName => $snippet) {
-            if (isset($_REQUEST['fluent_saving_snippet_name'])) {
-                if ($_REQUEST['fluent_saving_snippet_name'] === $fileName && current_user_can('manage_options')) {
-                    continue;
-                }
+            if ($savingSnippet === $fileName) {
+                continue;
             }
 
             if ($errorFiles && isset($errorFiles[$fileName])) {

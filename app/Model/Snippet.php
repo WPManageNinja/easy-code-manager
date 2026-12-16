@@ -109,10 +109,14 @@ class Snippet
                 $snippets = $config['published'];
             } else if ($this->args['status'] == 'draft') {
                 $snippets = $config['draft'];
+            } else if ($this->args['status'] == 'active') {
+                $snippets = array_diff_key(Arr::get($config, 'published', []), Arr::get($config, 'error_files', []));
+            } else if ($this->args['status'] == 'inactive') {
+                $snippets = array_diff_key(Arr::get($config, 'draft', []), Arr::get($config, 'error_files', []));
             } else if ($this->args['status'] == 'paused') {
                 $snippets = array_merge($config['published'], $config['draft']);
                 $errorFiles = Arr::get($config, 'error_files', []);
-                $snippets = Arr::only($snippets, array_keys($errorFiles));
+                $snippets = array_intersect_key($snippets, $errorFiles);
             } else {
                 $snippets = array_merge($config['published'], $config['draft']);
             }
@@ -150,13 +154,12 @@ class Snippet
             });
         }
 
-        if ($tag = Arr::get($this->args, 'tag')) {
+        $tag = (string)Arr::get($this->args, 'tag', '');
+
+        if ($tag !== '') {
             $snippets = array_filter($snippets, function ($snippet) use ($tag) {
-                if (!$snippet['tags']) {
-                    return false;
-                }
-                $tags = array_map('trim', explode(',', $snippet['tags']));
-                return in_array($tag, $tags);
+                $tags = array_map('trim', explode(',', (string)$snippet['tags']));
+                return in_array($tag, $tags, true);
             });
         }
 
@@ -194,6 +197,21 @@ class Snippet
         }
 
         return [];
+    }
+
+    /**
+     * How many snippets there are of each type, whatever the list is filtered to.
+     *
+     * An object, because PHP would send an empty array as [] and the app reads this by key.
+     *
+     * @return object
+     */
+    public function countByType()
+    {
+        $config = Helper::getIndexedConfig() ?: [];
+        $snippets = array_merge(Arr::get($config, 'published', []), Arr::get($config, 'draft', []));
+
+        return (object)array_count_values(array_column($snippets, 'type'));
     }
 
     private function sortSnippets($snippets)

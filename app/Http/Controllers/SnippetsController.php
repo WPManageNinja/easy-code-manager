@@ -49,13 +49,15 @@ class SnippetsController
 
     public static function getSnippets(\WP_REST_Request $request)
     {
-        $snippetModel = new Snippet([
+        $args = [
             'search'     => sanitize_text_field($request->get_param('search')),
             'type'       => sanitize_text_field($request->get_param('type')),
             'tag'        => sanitize_text_field($request->get_param('tag')),
+            'status'     => sanitize_text_field($request->get_param('status')),
             'sort_by'    => sanitize_text_field($request->get_param('sort_by')),
             'sort_order' => strtolower(sanitize_text_field($request->get_param('sort_order'))),
-        ]);
+        ];
+        $snippetModel = new Snippet($args);
 
         $perPage = $request->get_param('per_page');
         $page = $request->get_param('page');
@@ -69,8 +71,11 @@ class SnippetsController
         }
 
         $data = [
-            'snippets' => $snippetModel->getIndexedSnippets($perPage, $page),
-            'time'     => current_time('mysql')
+            'snippets'    => $snippetModel->getIndexedSnippets($perPage, $page),
+            'type_counts' => $snippetModel->countByType(),
+            // Sent whatever the status filter is, so the list can say when it leaves one out.
+            'paused'      => (new Snippet(array_merge($args, ['status' => 'paused'])))->getIndexedSnippets(),
+            'time'        => current_time('mysql')
         ];
 
         if ($page == 1) {
@@ -210,6 +215,10 @@ class SnippetsController
         $currentHash = self::hashCode($currentCode);
 
         $expectedHash = $request->get_param('expected_hash');
+
+        if ($expectedHash !== null && !is_string($expectedHash)) {
+            return new \WP_Error('invalid_expected_hash', __('expected_hash has to be text. Send the code_hash that snippets/find returned.', 'easy-code-manager'), ['status' => 400]);
+        }
 
         if ($expectedHash && !hash_equals($currentHash, strtolower($expectedHash))) {
             return new \WP_Error('snippet_changed', __('This snippet has changed since you read it, so nothing was saved. Read it again, reapply your change and send the new code_hash as expected_hash.', 'easy-code-manager'), [

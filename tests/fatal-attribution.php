@@ -55,7 +55,8 @@ if (isset($argv[1]) && ($argv[1] === '--scenario' || $argv[1] === '--build-index
     function sanitize_file_name($name) { return preg_replace('/[^a-zA-Z0-9._-]/', '', $name); }
     function sanitize_title($title) { return strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', $title)); }
     function current_time($type) { return date('Y-m-d H:i:s'); }
-    function current_user_can($cap) { return false; }
+    function wp_get_current_user() {}
+    function current_user_can($cap) { return !empty($GLOBALS['fs_can_author']); }
     function is_admin() { return false; }
     function admin_url($path = '') { return 'https://example.test/wp-admin/' . $path; }
     function wp_kses_post($text) { return $text; }
@@ -108,6 +109,22 @@ if (isset($argv[1]) && ($argv[1] === '--scenario' || $argv[1] === '--build-index
     switch ($argv[2]) {
         case 'fatal-downstream':
             // The headline case: a snippet is running, the fatal surfaces elsewhere.
+            \FluentSnippets\App\Services\CodeRunner::pushRunningSnippet('hello-world.php');
+            some_wordpress_function();
+            break;
+
+        case 'fatal-setting-off':
+            $config = \FluentSnippets\App\Helpers\Helper::getIndexedConfig();
+            $config['meta']['auto_disable'] = 'no';
+            \FluentSnippets\App\Helpers\Helper::saveIndexedConfig($config);
+            \FluentSnippets\App\Services\CodeRunner::pushRunningSnippet('hello-world.php');
+            some_wordpress_function();
+            break;
+
+        case 'fatal-save-parameter-visitor':
+        case 'fatal-save-parameter-author':
+            $GLOBALS['fs_can_author'] = $argv[2] === 'fatal-save-parameter-author';
+            $_REQUEST['fluent_saving_snippet_name'] = 'hello-world.php';
             \FluentSnippets\App\Services\CodeRunner::pushRunningSnippet('hello-world.php');
             some_wordpress_function();
             break;
@@ -283,6 +300,12 @@ check(
     isset($errors['hello-world.php']) && strpos($errors['hello-world.php'], $base) === false
 );
 
+echo "\nA fatal on a request carrying the save parameter\n";
+$errors = runScenario('fatal-save-parameter-visitor');
+check('the parameter alone does not stop the snippet being quarantined', isset($errors['hello-world.php']));
+$errors = runScenario('fatal-save-parameter-author');
+check('a real save does not quarantine the snippet', empty($errors), 'got: ' . implode(', ', array_keys($errors)));
+
 echo "\nParse error inside a snippet file (E_COMPILE_ERROR, not E_ERROR)\n";
 $errors = runScenario('fatal-in-snippet');
 check('the broken snippet was quarantined', isset($errors['broken-one.php']));
@@ -302,6 +325,10 @@ check('nothing was quarantined', empty($errors), 'got: ' . implode(', ', array_k
 
 echo "\nA fatal with no snippet running\n";
 $errors = runScenario('fatal-untracked');
+check('nothing was quarantined', empty($errors), 'got: ' . implode(', ', array_keys($errors)));
+
+echo "\n\"Deactivate a snippet that causes a fatal error\" switched off\n";
+$errors = runScenario('fatal-setting-off');
 check('nothing was quarantined', empty($errors), 'got: ' . implode(', ', array_keys($errors)));
 
 echo "\nA tracked name the index does not know\n";

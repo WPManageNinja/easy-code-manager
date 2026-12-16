@@ -115,8 +115,8 @@ class CodeHandler
 
         // check condition
         $conditionalClass = new FluentSnippetCondition();
-        if (!$conditionalClass->evaluate(Arr::get($snippet, 'condition', []))) {
-            return $this->shortCodeError(__('Snippet condition is not valid', 'easy-code-manager'));
+        if (!$conditionalClass->evaluate(Arr::get($snippet, 'meta.condition', []))) {
+            return '';
         }
         
         ob_start();
@@ -191,7 +191,7 @@ class CodeHandler
             return $args;
         }
 
-        if (isset($_REQUEST['fluent_saving_snippet_name'])) {
+        if (CodeRunner::isSaveRequest()) {
             return $args;
         }
 
@@ -223,6 +223,11 @@ class CodeHandler
         $config = Helper::getIndexedConfig();
 
         if (empty($config)) {
+            return $args;
+        }
+
+        // Configs written before the setting existed have no value, and it ships on.
+        if (Arr::get($config, 'meta.auto_disable', 'yes') === 'no') {
             return $args;
         }
 
@@ -297,9 +302,11 @@ class CodeHandler
             return true;
         }
 
-        if (isset($_REQUEST['fluent_snippets']) && isset($_REQUEST['snippet_secret'])) {
+        // hash_equals() throws on a non-string in PHP 8.
+        if (isset($_REQUEST['fluent_snippets'], $_REQUEST['snippet_secret']) && is_string($_REQUEST['snippet_secret'])) {
             $config = Helper::getIndexedConfig();
-            if ($config && hash_equals($config['meta']['secret_key'], $_REQUEST['snippet_secret'])) {
+            $secretKey = Arr::get($config, 'meta.secret_key');
+            if ($secretKey && is_string($secretKey) && hash_equals($secretKey, $_REQUEST['snippet_secret'])) {
                 $config['meta']['force_disabled'] = 'yes';
                 Helper::saveIndexedConfig($config);
                 header('Location: ' . admin_url('admin.php?page=fluent-snippets'));

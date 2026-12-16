@@ -138,11 +138,18 @@ app.mixin({
         $getLocalData(key, defaultValue = '') {
             return this.Storage.get(key, defaultValue);
         },
-        ucFirst(string) {
-            if (!string) {
-                return '';
-            }
-            return string.charAt(0).toUpperCase() + string.slice(1);
+        copyShortcode(fileName) {
+            navigator.clipboard.writeText(`[fluent_snippet id="${fileName.replace('.php', '')}"]`).then(() => {
+                this.$notify.success({
+                    message: this.$t('Shortcode copied to clipboard'),
+                    type: 'success'
+                });
+            }, () => {
+                this.$notify.error({
+                    message: this.$t('Failed to copy shortcode'),
+                    type: 'error'
+                });
+            });
         },
         exportSnippets(snippets) {
             let selected = snippets.map(snippet => {

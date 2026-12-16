@@ -180,6 +180,10 @@
         gap: 10px;
 
         float: none;
+
+        .el-button + .el-button {
+            margin-left: 0;
+        }
     }
 }
 
@@ -198,20 +202,14 @@
     }
 }
 
-/* A card that is a column of settings rather than a full-width table. */
-.box_narrow {
-    max-width: var(--fsnip-content-width);
-    margin-left: auto;
-    margin-right: auto;
-}
-
 /* -------------------------------------------------------------------- tabs */
 
 /*
  * A row of views over the same data - the snippet list's language filter. It sits inside a
  * card, flush with its top, so it is a band rather than a bar with its own frame.
  */
-.fsnip_secondary_menu {
+/* Two classes, to outrank the rule above that takes the margin off a card's first child. */
+.box_body > .fsnip_secondary_menu {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -221,7 +219,6 @@
     border-bottom-width: 1px;
     border-style: solid;
     border-color: var(--fsnip-border);
-    background-color: var(--fsnip-surface-sunk);
 
     margin: -20px -20px 20px;
     padding: 0 20px;
@@ -232,7 +229,7 @@
         list-style-type: none;
         flex-wrap: wrap;
         align-items: center;
-        gap: 4px;
+        gap: 4px 16px;
         padding: 0px;
 
         li {
@@ -255,7 +252,7 @@
                 color: var(--fsnip-text-mid);
                 text-decoration-line: none;
 
-                padding: 14px 10px;
+                padding: 16px 2px 14px;
                 border: 0;
                 border-bottom: 2px solid transparent;
                 margin-bottom: -1px;
@@ -294,7 +291,40 @@
             margin-left: 0;
 
             &.el-select {
-                max-width: 160px;
+                width: 100px;
+            }
+
+            &.fsnip_status_select {
+                width: 126px;
+            }
+
+            &.fsnip_sort_select {
+                width: 148px;
+            }
+        }
+
+        .fsnip_type_select.el-select {
+            display: none;
+        }
+    }
+
+    @media (max-width: 782px) {
+        margin: -16px -16px 16px;
+        padding: 0 16px;
+
+        .fsnip_menu {
+            display: none;
+        }
+
+        .snip_right_items {
+            display: grid;
+
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 100%;
+
+            .snip_ac_item.el-select {
+                display: block;
+                width: 100%;
             }
         }
     }
@@ -313,7 +343,6 @@
     background: var(--fsnip-neutral-bg);
     color: var(--fsnip-neutral-fg);
     border: 0;
-    margin-left: 5px;
 
     &.fsn_php,
     &.fsn_PHP {
@@ -466,20 +495,36 @@
 
 /* ------------------------------------------------------------------ helpers */
 
-span.fc_middot {
-    margin: 0 6px;
-    color: var(--fsnip-border-strong);
+/* A control that is only a word: "+ Add rule", "Show paused". */
+.fsnip_text_button {
+    cursor: pointer;
+    background-color: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fsnip-link);
+
+    padding: 0;
+    border: 0;
+    font-family: inherit;
+    line-height: 20px;
+
+    &:hover {
+        text-decoration-line: underline;
+    }
+
+    @include mixins.focus-ring(2px);
 }
 
-.fsnip_highlight {
-    display: block;
-    width: 100%;
-    border-radius: 8px;
-    border-width: 1px;
-    border-style: solid;
-    border-color: var(--fsnip-border);
-    background-color: var(--fsnip-surface-sunk);
+@media (max-width: 782px) {
+    .box_header {
+        padding: 14px 16px;
 
-    margin: 20px 0;
-    padding: 12px;
+        .box_actions {
+            flex: 1 1 100%;
+        }
+    }
+
+    .box_body {
+        padding: 16px;
+    }
 }

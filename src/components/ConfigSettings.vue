@@ -1,221 +1,117 @@
 <template>
-    <div class="fsnip_settings box_wrapper">
+    <div class="fsnip_settings">
+        <div class="fsnip_page_bar">
+            <h1>{{ $t('Settings') }}</h1>
+            <el-button v-if="canEdit" @click="saveSettings()" v-loading="saving" :disabled="fetching || saving"
+                       type="primary">
+                {{ $t('Save Settings') }}
+            </el-button>
+        </div>
+
+        <p class="fsnip_settings_intro">{{ $t('How snippets are saved, and how to recover if one breaks the site.') }}</p>
+
+        <section v-if="fetching" class="fsnip_card">
+            <div class="fsnip_card_head"><el-skeleton :rows="8" animated/></div>
+        </section>
+
         <!--
-            Every setting is a title, a sentence saying what it actually does, and the
-            control - rather than a bare checkbox with the explanation crammed into its
-            label. The consequence of turning one off is part of the sentence: two of these
-            change what happens when a snippet fatals, which is not a thing to discover
-            afterwards.
+            Each switch repeats its row's title as its name. The title is text beside the
+            switch, not a label tied to it, so without that the switch has no name at all.
         -->
-        <div class="box box_narrow">
-            <div class="box_header">
-                <div class="box_head">
-                    <!-- The page's <h1>. The cards below it are its sections, so they are h2. -->
-                    <h1>{{ $t('Settings') }}</h1>
-                </div>
-                <div class="box_actions">
-                    <el-button v-if="canEdit" @click="saveSettings()" v-loading="saving" :disabled="fetching || saving"
-                               type="primary">
-                        {{ $t('Save Settings') }}
-                    </el-button>
-                </div>
-            </div>
-
-            <div v-if="!fetching" class="box_body">
-                <div class="fsnip_setting">
-                    <div class="fsnip_setting_text">
-                        <strong>{{ $t('Publish new snippets straight away') }}</strong>
-                        <p>{{ $t('Settings_Auto_Activate_Help') }}</p>
-                    </div>
-                    <div class="fsnip_setting_control">
-                        <!--
-                            The setting's title is in a <strong> beside the toggle, not in a
-                            <label> tied to it, so the toggle itself was announced as an
-                            unnamed switch. Repeating the title as the name is what connects
-                            the two.
-                        -->
-                        <el-switch :disabled="!canEdit" v-model="settings.auto_publish" active-value="yes" inactive-value="no"
-                                   :aria-label="$t('Publish new snippets straight away')"/>
-                    </div>
-                </div>
-
-                <div class="fsnip_setting">
-                    <div class="fsnip_setting_text">
-                        <strong>{{ $t('Deactivate a snippet that causes a fatal error') }}</strong>
-                        <p>{{ $t('Settings_Auto_Disable_Help') }}</p>
-
+        <template v-else>
+            <settings-card :title="$t('New snippets and errors')"
+                           :description="$t('What happens when you save a snippet, and when one fails.')">
+                <setting-row :title="$t('Publish new snippets straight away')"
+                             :description="$t('When off, a new snippet is saved as a draft and does not run until you activate it.')">
+                    <el-switch :disabled="!canEdit" v-model="settings.auto_publish" active-value="yes" inactive-value="no"
+                               :aria-label="$t('Publish new snippets straight away')"/>
+                </setting-row>
+                <setting-row :title="$t('Deactivate a snippet that causes a fatal error')"
+                             :description="$t('The snippet is switched off on the spot, and the list tells you which one and why.')">
+                    <template #note>
                         <div v-if="settings.auto_disable != 'yes'" class="fsnip_setting_warning" role="alert">
                             {{ $t('__SNIPPET_AUTO_DISABLE_INS__') }}
                         </div>
-                    </div>
-                    <div class="fsnip_setting_control">
-                        <el-switch :disabled="!canEdit" v-model="settings.auto_disable" active-value="yes" inactive-value="no"
-                                   :aria-label="$t('Deactivate a snippet that causes a fatal error')"/>
-                    </div>
-                </div>
+                    </template>
+                    <el-switch :disabled="!canEdit" v-model="settings.auto_disable" active-value="yes" inactive-value="no"
+                               :aria-label="$t('Deactivate a snippet that causes a fatal error')"/>
+                </setting-row>
+            </settings-card>
 
-                <div class="fsnip_setting">
-                    <div class="fsnip_setting_text">
-                        <strong>{{ $t('Wrap long lines in the editor') }}</strong>
-                        <p>{{ $t('A line too long for the editor folds onto the next one instead of scrolling sideways.') }}</p>
-                    </div>
-                    <div class="fsnip_setting_control">
-                        <el-switch :disabled="!canEdit" v-model="settings.enable_line_wrap" active-value="yes" inactive-value="no"
-                                   :aria-label="$t('Wrap long lines in the editor')"/>
-                    </div>
-                </div>
-
+            <settings-card :title="$t('Editor and access')"
+                           :description="$t('How the code editor behaves, and who can manage snippets from outside.')">
+                <setting-row :title="$t('Wrap long lines in the editor')"
+                             :description="$t('A line too long for the editor folds onto the next one instead of scrolling sideways.')">
+                    <el-switch :disabled="!canEdit" v-model="settings.enable_line_wrap" active-value="yes" inactive-value="no"
+                               :aria-label="$t('Wrap long lines in the editor')"/>
+                </setting-row>
                 <!--
                     The only setting here that changes what someone outside wp-admin can do,
                     so turning it on asks first (toggleRestAuthoring). The details - endpoints,
                     request format, the wp-config constant - live in the doc, not on this screen.
                 -->
-                <div class="fsnip_setting">
-                    <div class="fsnip_setting_text">
-                        <strong>{{ $t('Enable REST API to manage snippets') }}</strong>
-                        <p>
-                            {{ $t('Lets other apps add and edit snippets on this site. Only turn this on if an outside tool needs it.') }}
-                            <a href="https://fluentsnippets.com/docs/rest-api" target="_blank" rel="noopener">{{ $t('Learn more') }}<span class="fsnip_sr_only">{{ $t('(opens in a new tab)') }}</span></a>
-                        </p>
-
+                <setting-row :title="$t('Enable REST API to manage snippets')"
+                             :description="$t('Lets other apps add and edit snippets on this site. Only turn this on if an outside tool needs it.')">
+                    <template #note>
                         <div v-if="rest_authoring_locked !== null" class="fsnip_setting_warning" role="note">
                             {{ $t('This is set in wp-config.php, so you can only change it there.') }}
                         </div>
-                    </div>
-                    <div class="fsnip_setting_control">
-                        <el-switch :disabled="!canEdit || rest_authoring_locked !== null"
-                                   :model-value="settings.rest_authoring"
-                                   @update:model-value="toggleRestAuthoring"
-                                   active-value="yes" inactive-value="no"
-                                   :aria-label="$t('Enable REST API to manage snippets')"/>
-                    </div>
-                </div>
-
-                <div class="fsnip_setting is_pending">
-                    <div class="fsnip_setting_text">
-                        <strong>
-                            {{ $t('Delete every snippet when the plugin is uninstalled') }}
-                            <span class="fsnip_tag is_neutral">{{ $t('Coming soon') }}</span>
-                        </strong>
-                        <p>{{ $t('Settings_Delete_On_Uninstall_Help') }}</p>
-                    </div>
-                    <div class="fsnip_setting_control">
-                        <el-switch :disabled="true" v-model="settings.remove_on_uninstall"
-                                   active-value="yes" inactive-value="no"
-                                   :aria-label="$t('Delete every snippet when the plugin is uninstalled')"/>
-                    </div>
-                </div>
-            </div>
-            <div v-else class="box_body">
-                <el-skeleton :rows="5" animated/>
-            </div>
-        </div>
-
-        <!--
-            Safe Mode is the way back in when the admin itself will not load, so the URL is
-            the first thing on the card rather than the last - by the time you need it you
-            are reading this page on your phone from a copy you saved earlier.
-        -->
-        <div class="box box_narrow">
-            <div class="box_header">
-                <div class="box_head">
-                    <h2>{{ $t('Safe Mode') }}</h2>
-                </div>
-            </div>
-
-            <div v-if="!fetching" class="box_body">
-                <p class="fsnip_lede">
-                    {{ $t('Settings_Safe_Mode_Url_Help') }}
-                </p>
-
-                <label class="fsnip_field_label" for="fsnip_safe_url">{{ $t('Your Safe Mode URL') }}</label>
-                <el-input id="fsnip_safe_url" size="large" v-model="secret_url"
-                          :disabled="true">
-                    <template #append>
-                        <!--
-                            Copy is the only thing in here. Element Plus lays the append
-                            slot out as a single seam on the end of the field, so a second
-                            button lands on top of the first rather than beside it - and
-                            regenerating is not a peer of copying anyway. It is the rarer,
-                            heavier action, so it gets its own row below with a line
-                            saying what it does.
-                        -->
-                        <el-button @click="copyItem(secret_url)">{{ $t('Copy') }}</el-button>
                     </template>
-                </el-input>
+                    <a href="https://fluentsnippets.com/docs/rest-api" target="_blank" rel="noopener">{{ $t('Learn more') }}<span class="fsnip_sr_only">{{ $t('(opens in a new tab)') }}</span></a>
+                    <el-switch :disabled="!canEdit || rest_authoring_locked !== null"
+                               :model-value="settings.rest_authoring"
+                               @update:model-value="toggleRestAuthoring"
+                               active-value="yes" inactive-value="no"
+                               :aria-label="$t('Enable REST API to manage snippets')"/>
+                </setting-row>
+            </settings-card>
 
-                <p class="fsnip_field_note">
-                    {{ $t('Treat it like a password: anyone who opens it can switch your snippets off.') }}
-                </p>
-
-                <div v-if="canEdit" class="fsnip_field_action">
-                    <el-button size="small" :loading="regenerating" :disabled="regenerating"
-                               @click="regenerateSecretUrl()">
+            <settings-card :title="$t('Safe Mode')"
+                           :description="$t('Turns every snippet off at once, without the admin. Use it if a snippet locks you out of your site.')">
+                <setting-row stacked :title="$t('Your Safe Mode URL')"
+                             :description="$t('Save it somewhere you can reach when WordPress will not load. Treat it like a password: anyone who opens it can switch your snippets off.')">
+                    <el-input :model-value="secret_url" readonly :aria-label="$t('Your Safe Mode URL')"/>
+                    <el-button @click="copyItem(secret_url)">{{ $t('Copy') }}</el-button>
+                </setting-row>
+                <setting-row v-if="canEdit" :title="$t('Replace the URL')"
+                             :description="$t('Makes a new URL, and the old one stops working. Do this if someone else may have seen it.')">
+                    <el-button :loading="regenerating" :disabled="regenerating" @click="regenerateSecretUrl()">
                         {{ $t('Regenerate') }}
                     </el-button>
-                    <span>
-                        {{ $t('Settings_Safe_Mode_Rotate_Help') }}
-                    </span>
-                </div>
+                </setting-row>
+                <setting-row :title="$t('Turn it on from wp-config.php')"
+                             :description="$t('Does the same thing, and only someone with file access can use it.')">
+                    <code class="fsnip_setting_code">define('FLUENT_SNIPPETS_SAFE_MODE', true);</code>
+                </setting-row>
+            </settings-card>
 
-                <div class="fsnip_setting_aside">
-                    <strong>{{ $t('Or turn it on from wp-config.php') }}</strong>
-                    <p>{{ $t('Settings_Safe_Mode_Constant_Help') }}</p>
-                    <code>define('FLUENT_SNIPPETS_SAFE_MODE', true);</code>
-                </div>
-            </div>
-            <div v-else class="box_body">
-                <el-skeleton :rows="2" animated/>
-            </div>
-        </div>
-
-        <!--
-            The one setting on this screen that changes what happens after the plugin is
-            gone, so the current state is stated before the explanation rather than left to
-            be read off the button.
-        -->
-        <div class="box box_narrow">
-            <div class="box_header">
-                <div class="box_head">
-                    <h2>{{ $t('Standalone Mode') }}</h2>
+            <settings-card :title="$t('Standalone Mode')" :description="$t('Keeps your snippets running without this plugin.')">
+                <setting-row :title="$t('Run snippets from a must-use plugin')"
+                             :description="is_standalone ? $t('Your snippets load from mu-plugins. They keep running if you delete FluentSnippets, so turn this off first if you want them to stop.') : $t('Your snippets keep running even if you deactivate or delete FluentSnippets.')">
                     <span class="fsnip_tag" :class="is_standalone ? 'is_success' : 'is_neutral'">
                         {{ is_standalone ? $t('On') : $t('Off') }}
                     </span>
-                </div>
-            </div>
-
-            <div v-if="!fetching" class="box_body">
-                <p class="fsnip_lede">
-                    {{ $t('Settings_Standalone_Help') }}
-                </p>
-
-                <template v-if="is_standalone">
-                    <div class="fsnip_setting_aside is_on">
-                        <strong>{{ $t('Your snippets no longer depend on this plugin') }}</strong>
-                        <p>{{ $t('Settings_Standalone_Active_Notice') }}</p>
-                    </div>
-
-                    <el-button v-if="canEdit" v-loading="saving" :disabled="saving" @click="updateStandAloneMode('no')">
-                        {{ $t('Turn off Standalone Mode') }}
+                    <el-button v-if="canEdit" v-loading="saving" :disabled="saving"
+                               :aria-label="is_standalone ? $t('Turn off Standalone Mode') : $t('Turn on Standalone Mode')"
+                               @click="updateStandAloneMode(is_standalone ? 'no' : 'yes')">
+                        {{ is_standalone ? $t('Turn off') : $t('Turn on') }}
                     </el-button>
-                </template>
-                <template v-else>
-                    <el-button v-if="canEdit" v-loading="saving" :disabled="saving" type="primary"
-                               @click="updateStandAloneMode('yes')">
-                        {{ $t('Turn on Standalone Mode') }}
-                    </el-button>
-                </template>
-            </div>
-            <div v-else class="box_body">
-                <el-skeleton :rows="2" animated/>
-            </div>
-        </div>
+                </setting-row>
+            </settings-card>
+        </template>
     </div>
 </template>
 
 <script type="text/babel">
+import SettingsCard from './_SettingsCard.vue';
+import SettingRow from './_SettingRow.vue';
+
 export default {
     name: 'ConfigSettings',
+    components: {
+        SettingsCard,
+        SettingRow
+    },
     data() {
         return {
             settings: {
