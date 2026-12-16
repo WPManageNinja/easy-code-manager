@@ -10,11 +10,18 @@
  */
 
 $isAdmin = false;
+$doingAjax = false;
 
 function is_admin()
 {
     global $isAdmin;
     return $isAdmin;
+}
+
+function wp_doing_ajax()
+{
+    global $doingAjax;
+    return $doingAjax;
 }
 
 require dirname(__DIR__) . '/app/Services/CodeRunner.php';
@@ -53,6 +60,13 @@ $isAdmin = true;
 checkRunLocation('everywhere runs', $method->invoke($runner, 'all'), true);
 checkRunLocation('frontend-only does not run', $method->invoke($runner, 'frontend'), false);
 checkRunLocation('admin-only runs', $method->invoke($runner, 'backend'), true);
+
+echo "\nAJAX request (admin-ajax.php is an admin request)\n";
+$doingAjax = true;
+checkRunLocation('everywhere runs', $method->invoke($runner, 'all'), true);
+checkRunLocation('frontend-only runs, so its wp_ajax handlers register', $method->invoke($runner, 'frontend'), true);
+checkRunLocation('admin-only runs', $method->invoke($runner, 'backend'), true);
+$doingAjax = false;
 
 echo "\nLegacy/unknown location\n";
 checkRunLocation('keeps the previous run-everywhere fallback', $method->invoke($runner, 'custom_hook'), true);

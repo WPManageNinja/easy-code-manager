@@ -175,6 +175,8 @@ Quite the opposite. Unlike other code snippets plugins, FluentSnippets does not 
 == Changelog ==
 
 = Unreleased =
+- Fixed PHP snippets set to Frontend Only also running in the admin area. They still run on admin-ajax.php requests, so their AJAX handlers keep working.
+- Added the fluent_snippets/snippet_imported action, fired once for each imported snippet with its file name.
 - Fixed Contact Lists conditions so snippets can match a FluentCRM contact's saved list memberships.
 - Fixed the Taxonomy Term Page condition showing only the last term in each taxonomy.
 - Fixed restored snippets losing their code or gaining a blank first line when moved between Windows and Unix hosts. Indexed descriptions now handle both line endings.

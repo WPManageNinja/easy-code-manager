@@ -887,7 +887,8 @@ class CodeRunner
         }
 
         if ($runAt == 'frontend') {
-            return !is_admin();
+            // admin-ajax.php requests are is_admin(), but frontend pages send them.
+            return !is_admin() || wp_doing_ajax();
         }
 
         return true;
