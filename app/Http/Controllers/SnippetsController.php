@@ -211,6 +211,10 @@ class SnippetsController
 
         $expectedHash = $request->get_param('expected_hash');
 
+        if ($expectedHash !== null && !is_string($expectedHash)) {
+            return new \WP_Error('invalid_expected_hash', __('expected_hash has to be text. Send the code_hash that snippets/find returned.', 'easy-code-manager'), ['status' => 400]);
+        }
+
         if ($expectedHash && !hash_equals($currentHash, strtolower($expectedHash))) {
             return new \WP_Error('snippet_changed', __('This snippet has changed since you read it, so nothing was saved. Read it again, reapply your change and send the new code_hash as expected_hash.', 'easy-code-manager'), [
                 'status'       => 409,

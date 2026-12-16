@@ -273,6 +273,14 @@ check('a stale hash is a 409', errorStatus($stale) === 409, describe($stale));
 check('the 409 hands back the current hash', is_wp_error($stale) && $stale->get_error_data()['current_hash'] === $edited['snippet']['code_hash']);
 check('a stale hash writes nothing', readFile_($fileName) === $before);
 
+$badHash = SnippetsController::updateSnippet(new WP_REST_Request([
+    'file_name'     => $fileName,
+    'code'          => "add_action('init', function () { \$a = 3; });",
+    'expected_hash' => ['x'],
+]));
+check('an array expected_hash is a 400', errorStatus($badHash) === 400, describe($badHash));
+check('an array expected_hash writes nothing', readFile_($fileName) === $before);
+
 $legacy = SnippetsController::updateSnippet(new WP_REST_Request([
     'fluent_saving_snippet_name' => $fileName,
     'meta'                       => json_encode([

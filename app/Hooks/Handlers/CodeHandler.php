@@ -297,9 +297,11 @@ class CodeHandler
             return true;
         }
 
-        if (isset($_REQUEST['fluent_snippets']) && isset($_REQUEST['snippet_secret'])) {
+        // hash_equals() throws on a non-string in PHP 8.
+        if (isset($_REQUEST['fluent_snippets'], $_REQUEST['snippet_secret']) && is_string($_REQUEST['snippet_secret'])) {
             $config = Helper::getIndexedConfig();
-            if ($config && hash_equals($config['meta']['secret_key'], $_REQUEST['snippet_secret'])) {
+            $secretKey = Arr::get($config, 'meta.secret_key');
+            if ($secretKey && is_string($secretKey) && hash_equals($secretKey, $_REQUEST['snippet_secret'])) {
                 $config['meta']['force_disabled'] = 'yes';
                 Helper::saveIndexedConfig($config);
                 header('Location: ' . admin_url('admin.php?page=fluent-snippets'));
