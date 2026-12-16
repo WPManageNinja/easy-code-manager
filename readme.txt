@@ -7,7 +7,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.0
 Requires PHP: 7.3
 Tested up to: 7.1
-Stable tag: 10.58
+Stable tag: 10.59
 
 Fast, file-based code snippets plugin. Insert header & footer scripts and add PHP, CSS, JS & HTML snippets with conditional logic. Zero DB queries.
 
@@ -174,7 +174,16 @@ Quite the opposite. Unlike other code snippets plugins, FluentSnippets does not 
 
 == Changelog ==
 
-= Unreleased =
+= 10.59 - Dec 16, 2026 =
+- Redesigned the admin screens.
+- Fixed Advanced Conditions having no effect on shortcode snippets.
+- Fixed the "Is a CRM Contact?" condition treating No as Yes. A shortcode whose conditions do not match now prints nothing, instead of an error message for administrators.
+- Fixed the Date Range condition, and it now checks the calendar values it is given.
+- Fixed "0" being refused as a condition value.
+- Fixed the setting that deactivates a snippet after a fatal error. Turning it off was saved but ignored, so a failing snippet was always paused.
+- Fixed the snippet list filters: the tag filter now runs on the server and works for a tag named "0", every paused snippet is listed, a filtered page refills after a status change, and the status shown after a save is correct.
+- Fixed PHP 8 errors when the safe mode URL key or the expected_hash sent to snippets/update is not a string. A non-string expected_hash now gets a 400 reply.
+- Plural counts in the admin now use the site language's number format.
 - Fixed PHP snippets set to Frontend Only also running in the admin area. They still run on admin-ajax.php requests, so their AJAX handlers keep working.
 - Added the fluent_snippets/snippet_imported action, fired once for each imported snippet with its file name.
 - Fixed Contact Lists conditions so snippets can match a FluentCRM contact's saved list memberships.

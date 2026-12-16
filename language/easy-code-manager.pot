@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Fluent Snippets 10.58\n"
+"Project-Id-Version: Fluent Snippets 10.59\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/easy-code-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-23T12:37:21+00:00\n"
+"POT-Creation-Date: 2026-12-16T10:23:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: easy-code-manager\n"
@@ -67,17 +67,17 @@ msgid "Delete the <?php line at the very top of the snippet and keep the rest as
 msgstr ""
 
 #: app/Helpers/Helper.php:1010
-#: app/Services/Trans.php:234
+#: app/Services/Trans.php:219
 msgid "Snippet Name"
 msgstr ""
 
 #: app/Helpers/Helper.php:1011
-#: app/Services/Trans.php:249
+#: app/Services/Trans.php:237
 msgid "Status"
 msgstr ""
 
 #: app/Helpers/Helper.php:1012
-#: app/Services/Trans.php:236
+#: app/Services/Trans.php:221
 msgid "Snippet Type"
 msgstr ""
 
@@ -102,7 +102,7 @@ msgid "Fill in the %s field on the right and save again."
 msgstr ""
 
 #: app/Hooks/Handlers/AdminMenuHandler.php:101
-#: app/Services/Trans.php:119
+#: app/Services/Trans.php:108
 msgid "FluentSnippets"
 msgstr ""
 
@@ -148,322 +148,332 @@ msgstr ""
 msgid "Snippet already exists"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:494
+#: app/Hooks/Handlers/AdminMenuHandler.php:497
 msgid "Loading Snippets.."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:512
+#: app/Hooks/Handlers/AdminMenuHandler.php:515
 msgid "Functions"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:517
+#: app/Hooks/Handlers/AdminMenuHandler.php:520
 msgid "Run Everywhere"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:518
+#: app/Hooks/Handlers/AdminMenuHandler.php:521
 msgid "Snippet gets executed everywhere (both frontend and admin area)"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:521
+#: app/Hooks/Handlers/AdminMenuHandler.php:524
 msgid "Admin Only"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:522
+#: app/Hooks/Handlers/AdminMenuHandler.php:525
 msgid "Snippet gets executed only in admin area (/wp-admin/)"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:525
+#: app/Hooks/Handlers/AdminMenuHandler.php:528
 msgid "Frontend Only"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:526
+#: app/Hooks/Handlers/AdminMenuHandler.php:529
 msgid "Snippet gets executed only in frontend area"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:531
+#: app/Hooks/Handlers/AdminMenuHandler.php:534
 msgid "Content"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:536
+#: app/Hooks/Handlers/AdminMenuHandler.php:539
 msgid "Shortcode"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:537
+#: app/Hooks/Handlers/AdminMenuHandler.php:540
 msgid "Only display when inserted into a post or page using shortcode"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:540
-#: app/Hooks/Handlers/AdminMenuHandler.php:586
+#: app/Hooks/Handlers/AdminMenuHandler.php:543
+#: app/Hooks/Handlers/AdminMenuHandler.php:589
 msgid "Site Wide Header"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:541
+#: app/Hooks/Handlers/AdminMenuHandler.php:544
 msgid "Insert snippet between the head tags of your website (frontend)."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:544
+#: app/Hooks/Handlers/AdminMenuHandler.php:547
 msgid "Site Wide Body Open"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:545
+#: app/Hooks/Handlers/AdminMenuHandler.php:548
 msgid "Insert snippet after the opening body tag of your website (frontend)."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:548
-#: app/Hooks/Handlers/AdminMenuHandler.php:590
+#: app/Hooks/Handlers/AdminMenuHandler.php:551
+#: app/Hooks/Handlers/AdminMenuHandler.php:593
 msgid "Site Wide Footer"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:549
+#: app/Hooks/Handlers/AdminMenuHandler.php:552
 msgid "Insert snippet before the closing body tag of your website on all pages (frontend)."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:552
+#: app/Hooks/Handlers/AdminMenuHandler.php:555
 msgid "Before Content"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:553
+#: app/Hooks/Handlers/AdminMenuHandler.php:556
 msgid "Insert snippet at the beginning of single post/page content."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:556
+#: app/Hooks/Handlers/AdminMenuHandler.php:559
 msgid "After Content"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:557
+#: app/Hooks/Handlers/AdminMenuHandler.php:560
 msgid "Insert snippet at the end of single post/page content."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:562
+#: app/Hooks/Handlers/AdminMenuHandler.php:565
 msgid "Styles"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:567
+#: app/Hooks/Handlers/AdminMenuHandler.php:570
 msgid "Frontend"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:568
+#: app/Hooks/Handlers/AdminMenuHandler.php:571
 msgid "Add CSS on all pages (frontend)."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:571
+#: app/Hooks/Handlers/AdminMenuHandler.php:574
 msgid "Backend"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:572
+#: app/Hooks/Handlers/AdminMenuHandler.php:575
 msgid "Apply this snippet CSS to backend (/wp-admin/)."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:575
+#: app/Hooks/Handlers/AdminMenuHandler.php:578
 msgid "Both Backend and Frontend"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:576
+#: app/Hooks/Handlers/AdminMenuHandler.php:579
 msgid "Apply this snippet CSS to both backend and frontend."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:581
+#: app/Hooks/Handlers/AdminMenuHandler.php:584
 msgid "Scripts"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:587
+#: app/Hooks/Handlers/AdminMenuHandler.php:590
 msgid "Run Javascript between the head tags of your website on all pages (frontend)."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:591
+#: app/Hooks/Handlers/AdminMenuHandler.php:594
 msgid "Run Javascript before the closing body tag of your website on all pages (frontend)."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:594
+#: app/Hooks/Handlers/AdminMenuHandler.php:597
 msgid "Admin Area Header"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:595
+#: app/Hooks/Handlers/AdminMenuHandler.php:598
 msgid "Run Javascript in admin area (/wp-admin/)."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:598
+#: app/Hooks/Handlers/AdminMenuHandler.php:601
 msgid "Admin Area Footer"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:599
+#: app/Hooks/Handlers/AdminMenuHandler.php:602
 msgid "Run Javascript in admin area (/wp-admin/) before the closing body tag."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:626
+#: app/Hooks/Handlers/AdminMenuHandler.php:629
 msgid "User"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:630
+#: app/Hooks/Handlers/AdminMenuHandler.php:633
 msgid "Logged-in"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:640
+#: app/Hooks/Handlers/AdminMenuHandler.php:638
+#: app/Hooks/Handlers/AdminMenuHandler.php:760
+msgid "Yes"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:639
+#: app/Hooks/Handlers/AdminMenuHandler.php:761
+msgid "No"
+msgstr ""
+
+#: app/Hooks/Handlers/AdminMenuHandler.php:643
 msgid "User Role"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:650
+#: app/Hooks/Handlers/AdminMenuHandler.php:653
 msgid "Page"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:654
+#: app/Hooks/Handlers/AdminMenuHandler.php:657
 msgid "Type of page"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:660
+#: app/Hooks/Handlers/AdminMenuHandler.php:663
 msgid "Homepage"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:661
+#: app/Hooks/Handlers/AdminMenuHandler.php:664
 msgid "Archive"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:662
-#: app/Hooks/Handlers/AdminMenuHandler.php:696
+#: app/Hooks/Handlers/AdminMenuHandler.php:665
+#: app/Hooks/Handlers/AdminMenuHandler.php:699
 msgid "Single Post/Page/CPT"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:663
+#: app/Hooks/Handlers/AdminMenuHandler.php:666
 msgid "Search page"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:664
+#: app/Hooks/Handlers/AdminMenuHandler.php:667
 msgid "404 page"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:665
+#: app/Hooks/Handlers/AdminMenuHandler.php:668
 msgid "Author page"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:669
+#: app/Hooks/Handlers/AdminMenuHandler.php:672
 msgid "Post Type"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:676
+#: app/Hooks/Handlers/AdminMenuHandler.php:679
 msgid "Taxonomy Page"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:683
+#: app/Hooks/Handlers/AdminMenuHandler.php:686
 msgid "Taxonomy Term Page"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:691
+#: app/Hooks/Handlers/AdminMenuHandler.php:694
 msgid "URL"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:707
+#: app/Hooks/Handlers/AdminMenuHandler.php:710
 msgid "Date"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:712
+#: app/Hooks/Handlers/AdminMenuHandler.php:715
 msgid "Date Range"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:720
+#: app/Hooks/Handlers/AdminMenuHandler.php:723
 msgid "Time Range"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:727
+#: app/Hooks/Handlers/AdminMenuHandler.php:730
 msgid "Day of the week"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:731
+#: app/Hooks/Handlers/AdminMenuHandler.php:734
 msgid "Monday"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:732
+#: app/Hooks/Handlers/AdminMenuHandler.php:735
 msgid "Tuesday"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:733
+#: app/Hooks/Handlers/AdminMenuHandler.php:736
 msgid "Wednesday"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:734
+#: app/Hooks/Handlers/AdminMenuHandler.php:737
 msgid "Thursday"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:735
+#: app/Hooks/Handlers/AdminMenuHandler.php:738
 msgid "Friday"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:736
+#: app/Hooks/Handlers/AdminMenuHandler.php:739
 msgid "Saturday"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:737
+#: app/Hooks/Handlers/AdminMenuHandler.php:740
 msgid "Sunday"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:748
+#: app/Hooks/Handlers/AdminMenuHandler.php:751
 msgid "FluentCRM"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:752
+#: app/Hooks/Handlers/AdminMenuHandler.php:755
 msgid "Is a CRM Contact?"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:762
+#: app/Hooks/Handlers/AdminMenuHandler.php:765
 msgid "Contact Tags"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:771
+#: app/Hooks/Handlers/AdminMenuHandler.php:774
 msgid "Contact Lists"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:846
+#: app/Hooks/Handlers/AdminMenuHandler.php:849
 msgid "Snippets cannot be changed on this site"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:847
+#: app/Hooks/Handlers/AdminMenuHandler.php:850
 msgid "wp-config.php has DISALLOW_FILE_MODS set. Every snippet is a file in wp-content, and that constant tells WordPress nothing may write there, so this is a deliberate setting on this site rather than anything wrong with your account. Snippets that are already active keep running."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:848
+#: app/Hooks/Handlers/AdminMenuHandler.php:851
 msgid "Copy your code somewhere safe before leaving this page. To make the change, either remove that line from wp-config.php, or put the snippet file on the server the same way the rest of wp-content gets there, via a deployment or version control."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:854
+#: app/Hooks/Handlers/AdminMenuHandler.php:857
 msgid "You are not allowed to save snippets on this site"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:855
+#: app/Hooks/Handlers/AdminMenuHandler.php:858
 msgid "Saving a snippet means putting executable code on the site, so it needs both the install_plugins and unfiltered_html capabilities. Your account is missing at least one of them."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:856
+#: app/Hooks/Handlers/AdminMenuHandler.php:859
 msgid "On a multisite, only Super Admins have unfiltered_html by default. Otherwise the usual causes are DISALLOW_UNFILTERED_HTML set in wp-config.php, or a security or role-editor plugin that has removed the capability from your role."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:864
+#: app/Hooks/Handlers/AdminMenuHandler.php:867
 msgid "Your security token has expired"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:865
+#: app/Hooks/Handlers/AdminMenuHandler.php:868
 msgid "WordPress security tokens are only valid for a limited time. This page has been open for too long, or you have signed in again somewhere else since it loaded."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:866
+#: app/Hooks/Handlers/AdminMenuHandler.php:869
 msgid "Copy your code somewhere safe first, then reload this page and paste it back. Reloading is what issues a fresh token. If this keeps happening, a caching layer is caching wp-admin pages and needs to be told not to."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:902
+#: app/Hooks/Handlers/AdminMenuHandler.php:905
 msgid "The snippet did not arrive in one piece"
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:903
+#: app/Hooks/Handlers/AdminMenuHandler.php:906
 msgid "The editor sent your snippet, but the server received something incomplete, so nothing was saved and the previous version is still in place."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:904
+#: app/Hooks/Handlers/AdminMenuHandler.php:907
 msgid "This is almost always a size limit on the request. Ask your host to raise post_max_size and max_input_vars, or to relax the firewall rule (often ModSecurity) that is truncating requests to wp-admin. Saving a much shorter snippet is a quick way to confirm that is what is happening."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:934
+#: app/Hooks/Handlers/AdminMenuHandler.php:937
 msgid "Snippet saved successfully."
 msgstr ""
 
-#: app/Hooks/Handlers/AdminMenuHandler.php:962
+#: app/Hooks/Handlers/AdminMenuHandler.php:965
 msgid "Snippet created successfully."
 msgstr ""
 
@@ -485,10 +495,6 @@ msgstr ""
 
 #: app/Hooks/Handlers/CodeHandler.php:113
 msgid "Snippet status is not published"
-msgstr ""
-
-#: app/Hooks/Handlers/CodeHandler.php:119
-msgid "Snippet condition is not valid"
 msgstr ""
 
 #: app/Hooks/Handlers/CodeHandler.php:144
@@ -527,46 +533,50 @@ msgstr ""
 msgid "Standalone mode has been deactivated"
 msgstr ""
 
-#: app/Http/Controllers/SnippetsController.php:115
+#: app/Http/Controllers/SnippetsController.php:120
 msgid "No code was sent. Pass the snippet body as `code`."
 msgstr ""
 
-#: app/Http/Controllers/SnippetsController.php:149
+#: app/Http/Controllers/SnippetsController.php:154
 msgid "Snippet created successfully"
 msgstr ""
 
-#: app/Http/Controllers/SnippetsController.php:192
+#: app/Http/Controllers/SnippetsController.php:197
 msgid "Say which snippet to update by passing its file_name, as snippets/find returns it."
 msgstr ""
 
-#: app/Http/Controllers/SnippetsController.php:215
+#: app/Http/Controllers/SnippetsController.php:220
+msgid "expected_hash has to be text. Send the code_hash that snippets/find returned."
+msgstr ""
+
+#: app/Http/Controllers/SnippetsController.php:224
 msgid "This snippet has changed since you read it, so nothing was saved. Read it again, reapply your change and send the new code_hash as expected_hash."
 msgstr ""
 
-#: app/Http/Controllers/SnippetsController.php:237
+#: app/Http/Controllers/SnippetsController.php:246
 msgid "status must be either \"published\" or \"draft\"."
 msgstr ""
 
-#: app/Http/Controllers/SnippetsController.php:259
+#: app/Http/Controllers/SnippetsController.php:268
 msgid "Snippet updated successfully"
 msgstr ""
 
-#: app/Http/Controllers/SnippetsController.php:318
+#: app/Http/Controllers/SnippetsController.php:327
 msgid "Snippet has been deleted successfully"
 msgstr ""
 
-#: app/Http/Controllers/SnippetsController.php:405
+#: app/Http/Controllers/SnippetsController.php:414
 msgid "Snippet meta could not be read. Send it as a JSON object."
 msgstr ""
 
 #. translators: %s: meta field name
-#: app/Http/Controllers/SnippetsController.php:443
+#: app/Http/Controllers/SnippetsController.php:452
 #, php-format
 msgid "meta.%s has the wrong shape. condition must be an object; every other field must be a string or a number."
 msgstr ""
 
 #. translators: %d: maximum snippet size in kilobytes
-#: app/Http/Controllers/SnippetsController.php:460
+#: app/Http/Controllers/SnippetsController.php:469
 #, php-format
 msgid "The snippet is larger than %d KB, which is more than any snippet should be. Nothing was saved."
 msgstr ""
@@ -590,17 +600,17 @@ msgstr ""
 msgid "The plugin has been activated."
 msgstr ""
 
-#: app/Model/Snippet.php:347
+#: app/Model/Snippet.php:365
 msgid "A snippet file with this name already exists"
 msgstr ""
 
 #. translators: %s: snippet file name
-#: app/Model/Snippet.php:350
+#: app/Model/Snippet.php:368
 #, php-format
 msgid "Snippet files are named after the snippet, and %s is taken. This normally happens when a snippet was deleted and recreated, so the numbering no longer lines up."
 msgstr ""
 
-#: app/Model/Snippet.php:353
+#: app/Model/Snippet.php:371
 msgid "Change the snippet name slightly and save again."
 msgstr ""
 
@@ -889,1246 +899,1197 @@ msgstr ""
 msgid "Payment and donation forms, one-off or recurring."
 msgstr ""
 
-#: app/Services/Trans.php:13
+#. translators: %s: number of condition rules
+#: app/Services/Trans.php:15
+#, php-format
+msgid "%s condition"
+msgid_plural "%s conditions"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of snippets
+#: app/Services/Trans.php:17
+#, php-format
+msgid "%s paused snippet is hidden by the status filter."
+msgid_plural "%s paused snippets are hidden by the status filter."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Services/Trans.php:18
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: app/Services/Trans.php:14
+#: app/Services/Trans.php:19
 msgid "* Because conditional logic is on, this snippet runs on the init hook."
 msgstr ""
 
-#: app/Services/Trans.php:15
-msgid "A fatal cannot lock you out"
-msgstr ""
-
-#: app/Services/Trans.php:16
+#: app/Services/Trans.php:20
 msgid "A line too long for the editor folds onto the next one instead of scrolling sideways."
 msgstr ""
 
-#: app/Services/Trans.php:17
-#: app/Services/Trans.php:197
+#: app/Services/Trans.php:21
+#: app/Services/Trans.php:190
 msgid "About"
 msgstr ""
 
-#: app/Services/Trans.php:18
-msgid "About block editor styles"
-msgstr ""
-
-#: app/Services/Trans.php:19
-msgid "About loading as a file"
-msgstr ""
-
-#: app/Services/Trans.php:20
-msgid "About priority"
-msgstr ""
-
-#: app/Services/Trans.php:21
-msgid "About snippet groups"
-msgstr ""
-
 #: app/Services/Trans.php:22
-msgid "About tags"
-msgstr ""
-
-#: app/Services/Trans.php:23
-msgid "If a snippet throws one, it is switched off on the spot and the screen tells you which snippet, which line and what was thrown. If you are already locked out, the Safe Mode URL on the Settings screen turns every snippet off without needing the admin."
-msgstr ""
-
-#: app/Services/Trans.php:24
-msgid "Each one is written to wp-content/fluent-snippets and loaded from there. Nothing is fetched from the options table on the way in, so a site with two hundred snippets costs the same on a page that runs none of them as a site with two."
-msgstr ""
-
-#: app/Services/Trans.php:25
-msgid "Standalone Mode writes a must-use plugin that loads your snippets directly. Deactivate FluentSnippets, or delete it, and the code you wrote carries on running. What you built is yours, not held hostage by ours."
-msgstr ""
-
-#: app/Services/Trans.php:26
-msgid "Free, and open source under the GPL. There is no pro version, no paid add-on and no upgrade prompt. Every feature is in the copy you already have."
-msgstr ""
-
-#: app/Services/Trans.php:27
-msgid "The code snippets plugin that writes to files instead of your database. Snippets load the way a small feature plugin loads: no query, no option lookup, no work on a page that does not use them."
-msgstr ""
-
-#: app/Services/Trans.php:28
 msgid "Action"
 msgstr ""
 
-#: app/Services/Trans.php:29
+#: app/Services/Trans.php:23
+msgid "Actions"
+msgstr ""
+
+#: app/Services/Trans.php:24
 msgid "Activate"
 msgstr ""
 
 #. translators: %s: snippet name
-#: app/Services/Trans.php:31
+#: app/Services/Trans.php:26
 #, php-format
 msgid "Activate %s"
 msgstr ""
 
-#: app/Services/Trans.php:32
+#: app/Services/Trans.php:27
 msgid "Activate it on the Plugins screen"
 msgstr ""
 
-#: app/Services/Trans.php:33
+#: app/Services/Trans.php:28
 msgid "Activating"
 msgstr ""
 
-#: app/Services/Trans.php:34
+#: app/Services/Trans.php:29
 msgid "Active"
 msgstr ""
 
-#: app/Services/Trans.php:35
+#: app/Services/Trans.php:30
 msgid "Add"
 msgstr ""
 
-#: app/Services/Trans.php:36
-msgid "Add another condition group"
+#: app/Services/Trans.php:31
+msgid "Add a description"
 msgstr ""
 
-#: app/Services/Trans.php:37
-msgid "Admin only"
+#: app/Services/Trans.php:32
+msgid "Add another group"
 msgstr ""
 
-#: app/Services/Trans.php:38
-msgid "Advanced Conditional Logic"
+#: app/Services/Trans.php:33
+msgid "Add rule"
 msgstr ""
 
-#: app/Services/Trans.php:39
-msgid "After post content"
+#: app/Services/Trans.php:34
+msgid "All"
 msgstr ""
 
-#: app/Services/Trans.php:40
-msgid "All Snippets"
-msgstr ""
-
-#: app/Services/Trans.php:41
+#: app/Services/Trans.php:35
 msgid "All snippets have been published successfully."
 msgstr ""
 
-#: app/Services/Trans.php:42
+#: app/Services/Trans.php:36
 msgid "All tags"
 msgstr ""
 
-#: app/Services/Trans.php:43
-msgid "And"
+#: app/Services/Trans.php:37
+msgid "All types"
 msgstr ""
 
-#: app/Services/Trans.php:44
-msgid "Apply"
+#: app/Services/Trans.php:38
+msgid "Any status"
 msgstr ""
 
-#: app/Services/Trans.php:45
-msgid "Ascending"
-msgstr ""
-
-#: app/Services/Trans.php:46
+#: app/Services/Trans.php:39
 msgid "Ask your host to raise post_max_size, or split the snippet into two smaller ones."
 msgstr ""
 
-#: app/Services/Trans.php:47
-msgid "Backend Head"
+#: app/Services/Trans.php:40
+msgid "Breadcrumb"
 msgstr ""
 
-#: app/Services/Trans.php:48
-msgid "Backend footer"
+#. translators: %s: names of the open source libraries the plugin uses
+#: app/Services/Trans.php:42
+#, php-format
+msgid "Built with %s."
 msgstr ""
 
-#: app/Services/Trans.php:49
-msgid "Before post content"
-msgstr ""
-
-#: app/Services/Trans.php:50
-msgid "Block Editor Styles?"
-msgstr ""
-
-#: app/Services/Trans.php:51
-msgid "Built with"
-msgstr ""
-
-#: app/Services/Trans.php:52
+#: app/Services/Trans.php:43
 msgid "CSS code editor"
 msgstr ""
 
-#: app/Services/Trans.php:53
+#: app/Services/Trans.php:44
 msgid "Cancel"
 msgstr ""
 
-#: app/Services/Trans.php:54
+#: app/Services/Trans.php:45
 msgid "Cmd / Ctrl + S to save"
 msgstr ""
 
-#: app/Services/Trans.php:55
+#: app/Services/Trans.php:46
 msgid "Code"
 msgstr ""
 
-#: app/Services/Trans.php:56
+#: app/Services/Trans.php:47
 msgid "Code Snippets"
 msgstr ""
 
-#: app/Services/Trans.php:57
+#: app/Services/Trans.php:48
 msgid "Some hooks in this code have already fired by the time this snippet runs, so anything attached to them will not run:"
 msgstr ""
 
-#: app/Services/Trans.php:58
-msgid "Coming soon"
-msgstr ""
-
-#: app/Services/Trans.php:59
+#: app/Services/Trans.php:49
 msgid "Community"
 msgstr ""
 
-#: app/Services/Trans.php:60
+#: app/Services/Trans.php:50
 msgid "Condition Value"
 msgstr ""
 
-#: app/Services/Trans.php:61
+#: app/Services/Trans.php:51
+msgid "Conditional Logic"
+msgstr ""
+
+#: app/Services/Trans.php:52
 msgid "Contributors"
 msgstr ""
 
-#: app/Services/Trans.php:62
+#: app/Services/Trans.php:53
 msgid "Copy"
 msgstr ""
 
-#: app/Services/Trans.php:63
+#: app/Services/Trans.php:54
 msgid "Copy shortcode"
 msgstr ""
 
-#: app/Services/Trans.php:64
+#. translators: %s: snippet name
+#: app/Services/Trans.php:56
+#, php-format
+msgid "Copy the shortcode for %s"
+msgstr ""
+
+#: app/Services/Trans.php:57
 msgid "Create New"
 msgstr ""
 
-#: app/Services/Trans.php:65
+#: app/Services/Trans.php:58
 msgid "Create Snippet"
 msgstr ""
 
-#: app/Services/Trans.php:66
+#: app/Services/Trans.php:59
 msgid "Create Your First Snippet"
 msgstr ""
 
-#: app/Services/Trans.php:67
+#: app/Services/Trans.php:60
 msgid "Create new group"
 msgstr ""
 
-#: app/Services/Trans.php:68
-#: app/Services/Trans.php:198
+#: app/Services/Trans.php:61
+#: app/Services/Trans.php:191
 msgid "Create new snippet"
 msgstr ""
 
-#: app/Services/Trans.php:69
+#: app/Services/Trans.php:62
 msgid "Create new tag"
 msgstr ""
 
-#: app/Services/Trans.php:70
-msgid "Created At"
-msgstr ""
-
-#: app/Services/Trans.php:71
+#: app/Services/Trans.php:63
 msgid "Dark"
 msgstr ""
 
-#: app/Services/Trans.php:72
-msgid "There are no snippets on this site yet, and this screen cannot add one. Put a snippet file into wp-content/fluent-snippets and it will appear here."
+#: app/Services/Trans.php:64
+msgid "There are no snippets on this site yet, and this screen cannot add one. Put a snippet file into wp-content/fluent-snippet-storage and it will appear here."
 msgstr ""
 
-#: app/Services/Trans.php:73
+#: app/Services/Trans.php:65
 msgid "Days"
 msgstr ""
 
-#: app/Services/Trans.php:74
+#: app/Services/Trans.php:66
 msgid "Deactivate"
 msgstr ""
 
-#: app/Services/Trans.php:75
+#: app/Services/Trans.php:67
 msgid "Deactivate a snippet that causes a fatal error"
 msgstr ""
 
-#: app/Services/Trans.php:76
+#: app/Services/Trans.php:68
 msgid "Delete"
 msgstr ""
 
 #. translators: %s: snippet name
-#: app/Services/Trans.php:78
+#: app/Services/Trans.php:70
 #, php-format
 msgid "Delete %s"
 msgstr ""
 
-#: app/Services/Trans.php:79
-msgid "Delete every snippet when the plugin is uninstalled"
-msgstr ""
-
-#: app/Services/Trans.php:80
+#: app/Services/Trans.php:71
 msgid "Delete this snippet?"
 msgstr ""
 
-#: app/Services/Trans.php:81
-msgid "Descending"
-msgstr ""
-
-#: app/Services/Trans.php:82
+#: app/Services/Trans.php:72
 msgid "Description"
 msgstr ""
 
-#: app/Services/Trans.php:83
+#: app/Services/Trans.php:73
+msgid "Details"
+msgstr ""
+
+#: app/Services/Trans.php:74
 msgid "Disable Safe Mode"
 msgstr ""
 
-#: app/Services/Trans.php:84
+#: app/Services/Trans.php:75
 msgid "Documentation"
 msgstr ""
 
-#: app/Services/Trans.php:85
+#: app/Services/Trans.php:76
 msgid "Does not include (in any)"
 msgstr ""
 
-#: app/Services/Trans.php:86
+#: app/Services/Trans.php:77
+msgid "Does the same thing, and only someone with file access can use it."
+msgstr ""
+
+#: app/Services/Trans.php:78
 msgid "Done"
 msgstr ""
 
-#: app/Services/Trans.php:87
+#: app/Services/Trans.php:79
 msgid "Download"
 msgstr ""
 
 #. translators: %s: snippet name
-#: app/Services/Trans.php:89
+#: app/Services/Trans.php:81
 #, php-format
 msgid "Download %s"
 msgstr ""
 
 #. translators: %s: a "click to upload" link
-#: app/Services/Trans.php:91
+#: app/Services/Trans.php:83
 #, php-format
 msgid "Drop a JSON file here or %s"
 msgstr ""
 
-#: app/Services/Trans.php:92
-msgid "Edit"
+#: app/Services/Trans.php:84
+msgid "Each one is saved in wp-content/fluent-snippet-storage and loaded from there."
 msgstr ""
 
-#. translators: %s: snippet name
-#: app/Services/Trans.php:94
-#, php-format
-msgid "Edit %s"
+#: app/Services/Trans.php:85
+msgid "Edit name and description"
 msgstr ""
 
-#: app/Services/Trans.php:95
+#: app/Services/Trans.php:86
+msgid "Editor and access"
+msgstr ""
+
+#: app/Services/Trans.php:87
 msgid "Empty"
 msgstr ""
 
-#: app/Services/Trans.php:96
+#: app/Services/Trans.php:88
 msgid "Enable Conditional Logic"
 msgstr ""
 
-#: app/Services/Trans.php:97
-msgid "Enable Load as Stylesheet File"
-msgstr ""
-
-#: app/Services/Trans.php:98
+#: app/Services/Trans.php:89
 msgid "Enable REST API to manage snippets"
 msgstr ""
 
-#: app/Services/Trans.php:99
-msgid "Enable logic to add rules that limit where your snippet runs. Use multiple groups for different sets of rules."
-msgstr ""
-
-#: app/Services/Trans.php:100
+#: app/Services/Trans.php:90
 msgid "Enter a name"
 msgstr ""
 
-#: app/Services/Trans.php:101
+#: app/Services/Trans.php:91
 msgid "Error"
 msgstr ""
 
-#: app/Services/Trans.php:102
+#: app/Services/Trans.php:92
 msgid "Error Message:"
 msgstr ""
 
-#: app/Services/Trans.php:103
-msgid "Error:"
-msgstr ""
-
-#: app/Services/Trans.php:104
+#: app/Services/Trans.php:93
 msgid "Ask your host to allow requests to wp-admin/admin-ajax.php from your admin account, or to disable the ModSecurity rule that is firing. To confirm this is the cause, try saving a snippet containing a single harmless line. If that works, it is the content of your code that is being blocked, not the plugin."
 msgstr ""
 
-#: app/Services/Trans.php:105
+#: app/Services/Trans.php:94
 msgid "Your snippet is sent to the server as raw code, and a firewall rule decided that looked like an attack. ModSecurity, Wordfence, Cloudflare and several managed hosts do this by default. The request is stopped before FluentSnippets ever sees it."
 msgstr ""
 
-#: app/Services/Trans.php:106
+#: app/Services/Trans.php:95
 msgid "Check your internet connection and try again. If it keeps failing, an ad blocker, a VPN or a proxy in front of the site is a likely cause."
 msgstr ""
 
-#: app/Services/Trans.php:107
+#: app/Services/Trans.php:96
 msgid "The browser could not complete the request. The connection dropped, the request was cancelled, or something between your browser and the site blocked it outright."
 msgstr ""
 
-#: app/Services/Trans.php:108
+#: app/Services/Trans.php:97
 msgid "Check your PHP error log, or ask your host for the last entry in it. If the error mentions memory, raising the PHP memory limit usually resolves it."
 msgstr ""
 
-#: app/Services/Trans.php:109
+#: app/Services/Trans.php:98
 msgid "PHP stopped while handling the save, so the snippet was not stored. The details are in your server error log, not in the browser."
 msgstr ""
 
-#: app/Services/Trans.php:110
+#: app/Services/Trans.php:99
 msgid "Reload the page to see the current state of the snippet. If the response below mentions a PHP error, that is what needs fixing."
 msgstr ""
 
-#: app/Services/Trans.php:111
-msgid "Everywhere"
-msgstr ""
-
-#: app/Services/Trans.php:112
+#: app/Services/Trans.php:100
 msgid "Export Selected Snippets"
 msgstr ""
 
-#: app/Services/Trans.php:113
+#: app/Services/Trans.php:101
 msgid "Export Snippets"
 msgstr ""
 
-#: app/Services/Trans.php:114
+#: app/Services/Trans.php:102
 msgid "Export/Import"
 msgstr ""
 
-#: app/Services/Trans.php:115
+#: app/Services/Trans.php:103
 msgid "Failed to copy shortcode"
 msgstr ""
 
-#: app/Services/Trans.php:116
+#: app/Services/Trans.php:104
 msgid "Failed to copy the URL."
 msgstr ""
 
-#: app/Services/Trans.php:117
+#: app/Services/Trans.php:105
 msgid "Filter by snippet type"
 msgstr ""
 
-#: app/Services/Trans.php:118
+#: app/Services/Trans.php:106
+msgid "Filter by status"
+msgstr ""
+
+#: app/Services/Trans.php:107
 msgid "Filter by tag"
 msgstr ""
 
-#: app/Services/Trans.php:120
+#: app/Services/Trans.php:109
 msgid "FluentSnippets expected a normal response and received something else, so it cannot tell whether the snippet was saved."
 msgstr ""
 
-#: app/Services/Trans.php:121
+#. translators: %s: version number of the plugin
+#: app/Services/Trans.php:111
+#, php-format
+msgid "FluentSnippets is a code snippets plugin that writes to files instead of your database. You are using version %s."
+msgstr ""
+
+#: app/Services/Trans.php:112
 msgid "FluentSnippets is built in the open by the people below."
 msgstr ""
 
-#: app/Services/Trans.php:122
+#: app/Services/Trans.php:113
 msgid "From the same team"
 msgstr ""
 
-#: app/Services/Trans.php:123
-msgid "Frontend body open"
-msgstr ""
-
-#: app/Services/Trans.php:124
-msgid "Frontend footer"
-msgstr ""
-
-#: app/Services/Trans.php:125
-msgid "Frontend head"
-msgstr ""
-
-#: app/Services/Trans.php:126
-msgid "Frontend only"
-msgstr ""
-
-#: app/Services/Trans.php:127
+#: app/Services/Trans.php:114
 msgid "Generate a new Safe Mode URL?"
 msgstr ""
 
-#: app/Services/Trans.php:128
+#: app/Services/Trans.php:115
 msgid "Getting help"
 msgstr ""
 
-#: app/Services/Trans.php:129
+#: app/Services/Trans.php:116
 msgid "Greater Than"
 msgstr ""
 
-#: app/Services/Trans.php:130
+#: app/Services/Trans.php:117
 msgid "Group"
 msgstr ""
 
-#: app/Services/Trans.php:131
-msgid "Group your snippets to keep them organized and easy to find."
+#: app/Services/Trans.php:118
+msgid "Group and tags"
 msgstr ""
 
-#: app/Services/Trans.php:132
+#: app/Services/Trans.php:119
 msgid "Grouped"
 msgstr ""
 
-#: app/Services/Trans.php:133
+#: app/Services/Trans.php:120
 msgid "Hide Errors"
 msgstr ""
 
-#: app/Services/Trans.php:134
-msgid "Hide Inactives"
+#: app/Services/Trans.php:121
+msgid "How snippets are saved, and how to recover if one breaks the site."
 msgstr ""
 
-#: app/Services/Trans.php:135
-msgid "How it works"
+#: app/Services/Trans.php:122
+msgid "How the code editor behaves, and who can manage snippets from outside."
 msgstr ""
 
-#: app/Services/Trans.php:136
+#: app/Services/Trans.php:123
 msgid "How to fix it"
 msgstr ""
 
-#: app/Services/Trans.php:137
+#: app/Services/Trans.php:124
 msgid "Import / Export Snippets"
 msgstr ""
 
-#: app/Services/Trans.php:138
+#: app/Services/Trans.php:125
 msgid "Import Snippets"
 msgstr ""
 
-#: app/Services/Trans.php:139
+#: app/Services/Trans.php:126
 msgid "Imported Snippets"
 msgstr ""
 
-#: app/Services/Trans.php:140
-msgid "Inactive snippets hidden by the Hide Inactives filter"
-msgstr ""
-
-#: app/Services/Trans.php:141
+#: app/Services/Trans.php:127
 msgid "Install"
 msgstr ""
 
-#: app/Services/Trans.php:142
+#: app/Services/Trans.php:128
 msgid "Install & Activate"
 msgstr ""
 
-#: app/Services/Trans.php:143
+#: app/Services/Trans.php:129
 msgid "Installed"
 msgstr ""
 
-#: app/Services/Trans.php:144
+#: app/Services/Trans.php:130
 msgid "Installing"
 msgstr ""
 
-#: app/Services/Trans.php:145
+#: app/Services/Trans.php:131
 msgid "Internal Description for this snippet"
 msgstr ""
 
-#: app/Services/Trans.php:146
-msgid "It keeps running without the plugin"
+#: app/Services/Trans.php:132
+msgid "It is free, and open source under the GPL. There is no pro version, no paid add-on and no upgrade prompt."
 msgstr ""
 
-#: app/Services/Trans.php:147
+#: app/Services/Trans.php:133
+msgid "It keeps running without the plugin."
+msgstr ""
+
+#: app/Services/Trans.php:134
 msgid "JavaScript code editor"
 msgstr ""
 
-#: app/Services/Trans.php:148
+#: app/Services/Trans.php:135
+msgid "Keeps your snippets running without this plugin."
+msgstr ""
+
+#: app/Services/Trans.php:136
 msgid "Learn more"
 msgstr ""
 
-#: app/Services/Trans.php:149
+#: app/Services/Trans.php:137
+msgid "Least recently updated"
+msgstr ""
+
+#: app/Services/Trans.php:138
 msgid "Leave a review"
 msgstr ""
 
-#: app/Services/Trans.php:150
+#: app/Services/Trans.php:139
 msgid "Less Than"
 msgstr ""
 
-#: app/Services/Trans.php:151
+#: app/Services/Trans.php:140
 msgid "Lets other apps add and edit snippets on this site. Only turn this on if an outside tool needs it."
 msgstr ""
 
-#: app/Services/Trans.php:152
+#: app/Services/Trans.php:141
 msgid "Light"
 msgstr ""
 
 #. translators: %s: line number in the snippet code
-#: app/Services/Trans.php:154
+#: app/Services/Trans.php:143
 #, php-format
 msgid "Line %s"
 msgstr ""
 
-#: app/Services/Trans.php:155
+#: app/Services/Trans.php:144
 msgid "List layout"
 msgstr ""
 
-#: app/Services/Trans.php:156
-msgid "Load as Stylesheet File"
+#: app/Services/Trans.php:145
+msgid "Load as a separate file"
 msgstr ""
 
-#: app/Services/Trans.php:157
-msgid "Load this CSS in Block Editor (Gutenberg)"
+#: app/Services/Trans.php:146
+msgid "Load in the block editor"
 msgstr ""
 
-#: app/Services/Trans.php:158
-msgid "Makes your snippets easier to filter."
+#: app/Services/Trans.php:147
+msgid "Lower numbers run first."
 msgstr ""
 
-#: app/Services/Trans.php:159
+#: app/Services/Trans.php:148
+msgid "Makes a new URL, and the old one stops working. Do this if someone else may have seen it."
+msgstr ""
+
+#: app/Services/Trans.php:149
 msgid "Menu"
 msgstr ""
 
-#: app/Services/Trans.php:160
-msgid "Name"
-msgstr ""
-
-#: app/Services/Trans.php:161
+#: app/Services/Trans.php:150
 msgid "Name cannot be empty"
 msgstr ""
 
-#: app/Services/Trans.php:162
+#: app/Services/Trans.php:151
+msgid "Name, A to Z"
+msgstr ""
+
+#: app/Services/Trans.php:152
+msgid "Name, Z to A"
+msgstr ""
+
+#: app/Services/Trans.php:153
 msgid "New Snippet"
 msgstr ""
 
-#: app/Services/Trans.php:163
-msgid "New tag name"
+#: app/Services/Trans.php:154
+msgid "New snippets and errors"
 msgstr ""
 
-#: app/Services/Trans.php:164
+#: app/Services/Trans.php:155
+msgid "Newest first"
+msgstr ""
+
+#: app/Services/Trans.php:156
+msgid "No group"
+msgstr ""
+
+#: app/Services/Trans.php:157
+msgid "None"
+msgstr ""
+
+#: app/Services/Trans.php:158
 msgid "Not Empty"
 msgstr ""
 
-#: app/Services/Trans.php:165
-msgid "OR"
-msgstr ""
-
-#: app/Services/Trans.php:166
+#: app/Services/Trans.php:159
 msgid "Off"
 msgstr ""
 
-#: app/Services/Trans.php:167
+#: app/Services/Trans.php:160
+msgid "Oldest first"
+msgstr ""
+
+#: app/Services/Trans.php:161
 msgid "On"
 msgstr ""
 
-#: app/Services/Trans.php:168
+#: app/Services/Trans.php:162
 msgid "Only import snippets from sources you trust."
 msgstr ""
 
 #. translators: %s: condition name, for example User role
-#: app/Services/Trans.php:170
+#: app/Services/Trans.php:164
 #, php-format
 msgid "Operator for the %s condition"
 msgstr ""
 
-#: app/Services/Trans.php:171
-msgid "Or turn it on from wp-config.php"
-msgstr ""
-
-#: app/Services/Trans.php:172
-msgid "Other people's open source, without which this would be a much smaller plugin:"
-msgstr ""
-
-#: app/Services/Trans.php:173
-msgid "PAUSED"
-msgstr ""
-
-#: app/Services/Trans.php:174
+#: app/Services/Trans.php:165
 msgid "PHP code editor"
 msgstr ""
 
-#: app/Services/Trans.php:175
-msgid "Paused"
-msgstr ""
-
-#: app/Services/Trans.php:176
+#: app/Services/Trans.php:166
 msgid "Please enter a keyword"
 msgstr ""
 
-#: app/Services/Trans.php:177
+#: app/Services/Trans.php:167
 msgid "Please enter a name for the snippet"
 msgstr ""
 
-#: app/Services/Trans.php:178
+#: app/Services/Trans.php:168
 msgid "Please enter some code to save"
 msgstr ""
 
-#: app/Services/Trans.php:179
+#: app/Services/Trans.php:169
 msgid "Please select at least one snippet to export."
 msgstr ""
 
-#: app/Services/Trans.php:180
+#: app/Services/Trans.php:170
 msgid "Please select which snippets you would like to export:"
 msgstr ""
 
-#: app/Services/Trans.php:181
+#: app/Services/Trans.php:171
 msgid "Priority"
 msgstr ""
 
 #. translators: %s: the snippet's priority number
-#: app/Services/Trans.php:183
+#: app/Services/Trans.php:173
 #, php-format
 msgid "Priority %s"
 msgstr ""
 
-#: app/Services/Trans.php:184
+#: app/Services/Trans.php:174
+msgid "Priority, high to low"
+msgstr ""
+
+#: app/Services/Trans.php:175
+msgid "Priority, low to high"
+msgstr ""
+
+#: app/Services/Trans.php:176
 msgid "Publish"
 msgstr ""
 
-#: app/Services/Trans.php:185
+#: app/Services/Trans.php:177
 msgid "Publish All Imported Snippets"
 msgstr ""
 
-#: app/Services/Trans.php:186
+#: app/Services/Trans.php:178
 msgid "Publish new snippets straight away"
 msgstr ""
 
-#: app/Services/Trans.php:187
+#: app/Services/Trans.php:179
 msgid "Pull requests are welcome."
 msgstr ""
 
-#: app/Services/Trans.php:188
+#: app/Services/Trans.php:180
 msgid "Reactivate"
 msgstr ""
 
-#: app/Services/Trans.php:189
-msgid "Read the documentation"
+#: app/Services/Trans.php:181
+msgid "Recently updated"
 msgstr ""
 
-#: app/Services/Trans.php:190
+#: app/Services/Trans.php:182
 msgid "Regenerate"
 msgstr ""
 
+#: app/Services/Trans.php:183
+msgid "Remove"
+msgstr ""
+
 #. translators: %s: condition name, for example User role
-#: app/Services/Trans.php:192
+#: app/Services/Trans.php:185
 #, php-format
 msgid "Remove the %s condition"
 msgstr ""
 
-#: app/Services/Trans.php:193
+#: app/Services/Trans.php:186
 msgid "Remove this condition group"
 msgstr ""
 
-#: app/Services/Trans.php:194
+#: app/Services/Trans.php:187
+msgid "Replace the URL"
+msgstr ""
+
+#: app/Services/Trans.php:188
 msgid "Report a bug"
 msgstr ""
 
-#: app/Services/Trans.php:195
+#: app/Services/Trans.php:189
 msgid "Reset Filters"
 msgstr ""
 
-#: app/Services/Trans.php:196
-msgid "Add a new filter to run your snippet only under specific conditions."
-msgstr ""
-
-#: app/Services/Trans.php:199
+#: app/Services/Trans.php:192
 msgid "Edit snippet"
 msgstr ""
 
-#: app/Services/Trans.php:200
-#: app/Services/Trans.php:219
+#: app/Services/Trans.php:193
+#: app/Services/Trans.php:211
 msgid "Settings"
 msgstr ""
 
-#: app/Services/Trans.php:201
-#: app/Services/Trans.php:240
+#: app/Services/Trans.php:194
+#: app/Services/Trans.php:228
 msgid "Snippets"
 msgstr ""
 
-#: app/Services/Trans.php:202
-msgid "Runs At"
+#: app/Services/Trans.php:195
+msgid "Run snippets from a must-use plugin"
 msgstr ""
 
-#: app/Services/Trans.php:203
+#: app/Services/Trans.php:196
+msgid "Runs at"
+msgstr ""
+
+#: app/Services/Trans.php:197
 msgid "Safe Mode"
 msgstr ""
 
-#: app/Services/Trans.php:204
+#: app/Services/Trans.php:198
 msgid "Safe Mode is Enabled"
 msgstr ""
 
-#: app/Services/Trans.php:205
+#: app/Services/Trans.php:199
 msgid "Safe Mode is enabled, which means your snippets are not executing. You can disable Safe Mode by removing the following code from your wp-config.php file (or wherever it is defined):"
 msgstr ""
 
-#: app/Services/Trans.php:206
+#: app/Services/Trans.php:200
 msgid "It looks like you enabled Safe Mode via a filter hook, which means your snippets are not executing. The filter hook used to enable Safe Mode is:"
 msgstr ""
 
-#: app/Services/Trans.php:207
+#: app/Services/Trans.php:201
 msgid "It looks like you enabled Safe Mode via a URL, which means your snippets are not executing. Review your code, and once you are ready, disable Safe Mode again."
 msgstr ""
 
-#: app/Services/Trans.php:208
+#: app/Services/Trans.php:202
 msgid "Save"
 msgstr ""
 
-#: app/Services/Trans.php:209
+#: app/Services/Trans.php:203
 msgid "Save Settings"
 msgstr ""
 
-#: app/Services/Trans.php:210
-msgid "Search"
+#: app/Services/Trans.php:204
+msgid "Save it somewhere you can reach when WordPress will not load. Treat it like a password: anyone who opens it can switch your snippets off."
 msgstr ""
 
-#: app/Services/Trans.php:211
+#: app/Services/Trans.php:205
 msgid "Search snippets"
 msgstr ""
 
-#: app/Services/Trans.php:212
+#: app/Services/Trans.php:206
 msgid "Select Operator"
 msgstr ""
 
-#: app/Services/Trans.php:213
+#: app/Services/Trans.php:207
 msgid "Select Option"
 msgstr ""
 
-#: app/Services/Trans.php:214
-msgid "Select Snippet Group"
-msgstr ""
-
-#: app/Services/Trans.php:215
+#: app/Services/Trans.php:208
 msgid "Select Snippet Run Location"
 msgstr ""
 
-#: app/Services/Trans.php:216
-msgid "Select Snippet Tags"
-msgstr ""
-
-#: app/Services/Trans.php:217
+#: app/Services/Trans.php:209
 msgid "Select all snippets"
 msgstr ""
 
-#: app/Services/Trans.php:218
+#: app/Services/Trans.php:210
 msgid "Server error details"
 msgstr ""
 
-#: app/Services/Trans.php:220
-msgid "A snippet runs from the moment you save it. Turn this off and every new snippet is saved as a draft instead, so nothing runs until you say so."
-msgstr ""
-
-#: app/Services/Trans.php:221
-msgid "When a snippet throws a fatal error it is switched off on the spot, and the list tells you which one and why. This is what stops one bad snippet from taking the site down with it."
-msgstr ""
-
-#: app/Services/Trans.php:222
-msgid "Uninstalling leaves your snippet files on disk, so reinstalling picks up where you left off. This will make removal complete instead."
-msgstr ""
-
-#: app/Services/Trans.php:223
+#: app/Services/Trans.php:212
 msgid "Anyone with an admin's Application Password will be able to add and edit snippets, including PHP code, from outside this site."
 msgstr ""
 
-#: app/Services/Trans.php:224
-msgid "If you would rather not rely on a URL, this does the same thing and cannot be triggered by anyone who has not got file access:"
-msgstr ""
-
-#: app/Services/Trans.php:225
+#: app/Services/Trans.php:213
 msgid "The current Safe Mode URL will stop working immediately. Anywhere you have saved it (a password manager, a runbook, your phone) will need the new one."
 msgstr ""
 
-#: app/Services/Trans.php:226
-msgid "Issues a new URL and stops the current one working. Do this if it has been somewhere it should not have been: a shared document, a support thread, a screenshot."
-msgstr ""
-
-#: app/Services/Trans.php:227
-msgid "Safe Mode turns every snippet off at once, without going through the admin. It is the way back in if a snippet ever locks you out of your own site, so save this URL somewhere you can reach when WordPress will not load."
-msgstr ""
-
-#: app/Services/Trans.php:228
-msgid "They are loaded from mu-plugins. Uninstalling FluentSnippets will not stop them; turning this off below will hand them back to the plugin."
-msgstr ""
-
-#: app/Services/Trans.php:229
-msgid "Standalone Mode writes your snippets into a must-use plugin, so they keep running whether or not FluentSnippets is installed. Deactivate this plugin, or delete it, and your code carries on working."
-msgstr ""
-
-#: app/Services/Trans.php:230
+#: app/Services/Trans.php:214
 msgid "Shortcode copied to clipboard"
 msgstr ""
 
-#: app/Services/Trans.php:231
-msgid "Show Inactive Snippets"
+#: app/Services/Trans.php:215
+msgid "Show paused"
 msgstr ""
 
-#: app/Services/Trans.php:232
+#: app/Services/Trans.php:216
 msgid "Skip to main content"
 msgstr ""
 
-#: app/Services/Trans.php:233
+#: app/Services/Trans.php:217
+msgid "Snippet"
+msgstr ""
+
+#: app/Services/Trans.php:218
 msgid "Snippet Group"
 msgstr ""
 
-#: app/Services/Trans.php:235
+#: app/Services/Trans.php:220
 msgid "Snippet Name is required"
 msgstr ""
 
-#: app/Services/Trans.php:237
+#: app/Services/Trans.php:222
 msgid "Snippet details"
 msgstr ""
 
-#: app/Services/Trans.php:238
+#: app/Services/Trans.php:223
 msgid "Snippet has been updated successfully"
 msgstr ""
 
-#: app/Services/Trans.php:239
+#: app/Services/Trans.php:224
+msgctxt "Snippet status"
+msgid "Active"
+msgstr ""
+
+#: app/Services/Trans.php:225
+msgctxt "Snippet status"
+msgid "Inactive"
+msgstr ""
+
+#: app/Services/Trans.php:226
+msgctxt "Snippet status"
+msgid "Paused"
+msgstr ""
+
+#: app/Services/Trans.php:227
 msgid "Snippet tags"
 msgstr ""
 
-#: app/Services/Trans.php:241
-msgid "Snippets are files"
+#: app/Services/Trans.php:229
+msgid "Snippets are files."
 msgstr ""
 
-#: app/Services/Trans.php:242
+#: app/Services/Trans.php:230
 msgid "Something went wrong!"
 msgstr ""
 
-#: app/Services/Trans.php:243
+#: app/Services/Trans.php:231
 msgid "Something went wrong. Please check the errors."
 msgstr ""
 
-#: app/Services/Trans.php:244
+#: app/Services/Trans.php:232
 msgid "Sorry, no snippets found based on your filter."
 msgstr ""
 
-#: app/Services/Trans.php:245
+#: app/Services/Trans.php:233
 msgid "Sorry, this snippet could not be loaded."
 msgstr ""
 
-#: app/Services/Trans.php:246
-msgid "Sort"
-msgstr ""
-
-#: app/Services/Trans.php:247
+#: app/Services/Trans.php:234
 msgid "Sort By"
 msgstr ""
 
-#: app/Services/Trans.php:248
+#: app/Services/Trans.php:235
 msgid "Standalone Mode"
 msgstr ""
 
-#: app/Services/Trans.php:250
+#: app/Services/Trans.php:236
+msgid "Standalone Mode loads your snippets from a must-use plugin."
+msgstr ""
+
+#: app/Services/Trans.php:238
 msgid "Support forum"
 msgstr ""
 
-#: app/Services/Trans.php:251
+#: app/Services/Trans.php:239
 msgid "System"
 msgstr ""
 
-#: app/Services/Trans.php:252
+#: app/Services/Trans.php:240
 msgid "Tab inserts an indent. To move on to the next control, press Escape and then Tab."
 msgstr ""
 
-#: app/Services/Trans.php:253
+#: app/Services/Trans.php:241
 msgid "Table"
 msgstr ""
 
-#: app/Services/Trans.php:254
+#: app/Services/Trans.php:242
 msgid "Tags"
 msgstr ""
 
-#: app/Services/Trans.php:255
-msgid "FluentSnippets is built by WPManageNinja, who also make these. All of them are free on WordPress.org, and install from here without leaving the page."
-msgstr ""
-
-#: app/Services/Trans.php:256
+#: app/Services/Trans.php:243
 msgid "Thanks for installing FluentSnippets"
 msgstr ""
 
-#: app/Services/Trans.php:257
+#: app/Services/Trans.php:244
 msgid "The High-Performance Code Snippets Plugin for WordPress"
 msgstr ""
 
-#: app/Services/Trans.php:258
+#: app/Services/Trans.php:245
+msgid "The browser loads this code from its own file instead of from the page."
+msgstr ""
+
+#: app/Services/Trans.php:246
 msgid "The code should not start with <?php"
 msgstr ""
 
-#: app/Services/Trans.php:259
-msgid "The lower the number, the earlier the snippet runs."
+#: app/Services/Trans.php:247
+msgid "The failing snippet is switched off, unless you turned that off in Settings. Safe Mode switches every snippet off at once."
 msgstr ""
 
-#: app/Services/Trans.php:260
+#: app/Services/Trans.php:248
 msgid "The name field is required."
 msgstr ""
 
-#: app/Services/Trans.php:261
+#: app/Services/Trans.php:249
 msgid "The request never reached your site"
 msgstr ""
 
-#: app/Services/Trans.php:262
+#: app/Services/Trans.php:250
 msgid "The secure Safe Mode URL has been copied to your clipboard."
 msgstr ""
 
-#: app/Services/Trans.php:263
+#: app/Services/Trans.php:251
 msgid "The server rejected the request because of its size, so nothing was saved."
 msgstr ""
 
-#: app/Services/Trans.php:264
+#: app/Services/Trans.php:252
 msgid "The server sent back an unexpected response"
 msgstr ""
 
-#: app/Services/Trans.php:265
+#: app/Services/Trans.php:253
 msgid "The snippet could not be saved"
 msgstr ""
 
-#: app/Services/Trans.php:266
+#: app/Services/Trans.php:254
+msgid "The snippet is switched off on the spot, and the list tells you which one and why."
+msgstr ""
+
+#: app/Services/Trans.php:255
 msgid "The snippet is too large for your server to accept"
 msgstr ""
 
-#: app/Services/Trans.php:267
+#: app/Services/Trans.php:256
+msgid "The snippet runs when every rule in at least one group matches."
+msgstr ""
+
+#: app/Services/Trans.php:257
 msgid "The snippets are being saved as Draft. Please review and publish."
 msgstr ""
 
 #. translators: %s: colour theme name (Light, Dark or System)
-#: app/Services/Trans.php:269
+#: app/Services/Trans.php:259
 #, php-format
 msgid "Theme: %s"
 msgstr ""
 
-#: app/Services/Trans.php:270
+#: app/Services/Trans.php:260
+msgid "These styles also apply while you edit a post or page."
+msgstr ""
+
+#: app/Services/Trans.php:261
 msgid "This is set in wp-config.php, so you can only change it there."
 msgstr ""
 
-#: app/Services/Trans.php:271
+#: app/Services/Trans.php:262
 msgid "Title"
 msgstr ""
 
-#: app/Services/Trans.php:272
-msgid "Treat it like a password: anyone who opens it can switch your snippets off."
+#: app/Services/Trans.php:263
+msgid "Turn it on from wp-config.php"
 msgstr ""
 
-#: app/Services/Trans.php:273
+#: app/Services/Trans.php:264
+msgid "Turn off"
+msgstr ""
+
+#: app/Services/Trans.php:265
 msgid "Turn off Standalone Mode"
 msgstr ""
 
-#: app/Services/Trans.php:274
+#: app/Services/Trans.php:266
 msgid "Turn on"
 msgstr ""
 
-#: app/Services/Trans.php:275
+#: app/Services/Trans.php:267
 msgid "Turn on Standalone Mode"
 msgstr ""
 
-#: app/Services/Trans.php:276
+#: app/Services/Trans.php:268
 msgid "Turn on the REST API?"
 msgstr ""
 
-#: app/Services/Trans.php:277
+#: app/Services/Trans.php:269
+msgid "Turn this on to run the snippet only when your rules match."
+msgstr ""
+
+#: app/Services/Trans.php:270
+msgid "Turns every snippet off at once, without the admin. Use it if a snippet locks you out of your site."
+msgstr ""
+
+#: app/Services/Trans.php:271
 msgid "Type"
 msgstr ""
 
-#: app/Services/Trans.php:278
+#: app/Services/Trans.php:272
 msgid "Update Snippet"
 msgstr ""
 
-#: app/Services/Trans.php:279
+#: app/Services/Trans.php:273
 msgid "Updated"
 msgstr ""
 
-#: app/Services/Trans.php:280
-msgid "Updated At"
-msgstr ""
-
-#: app/Services/Trans.php:281
-msgid "Updated At:"
-msgstr ""
-
-#: app/Services/Trans.php:282
+#: app/Services/Trans.php:274
 msgid "Upload a FluentSnippets JSON file to import"
 msgstr ""
 
-#: app/Services/Trans.php:283
+#: app/Services/Trans.php:275
 msgid "Use this shortcode to show whatever the snippet returns or prints:"
 msgstr ""
 
-#: app/Services/Trans.php:284
+#: app/Services/Trans.php:276
 msgid "View on WordPress.org"
 msgstr ""
 
-#: app/Services/Trans.php:285
+#: app/Services/Trans.php:277
 msgid "View source on GitHub"
 msgstr ""
 
-#: app/Services/Trans.php:286
+#: app/Services/Trans.php:278
+msgid "What happens when you save a snippet, and when one fails."
+msgstr ""
+
+#: app/Services/Trans.php:279
 msgid "What the snippet printed"
 msgstr ""
 
-#: app/Services/Trans.php:287
-msgid "When enabled, this snippet also loads in the block editor (Gutenberg)."
+#: app/Services/Trans.php:280
+msgid "When off, a new snippet is saved as a draft and does not run until you activate it."
 msgstr ""
 
-#: app/Services/Trans.php:288
-msgid "When enabled, this snippet is served as a separate stylesheet file."
-msgstr ""
-
-#: app/Services/Trans.php:289
+#: app/Services/Trans.php:281
 msgid "Where to Run?"
 msgstr ""
 
-#: app/Services/Trans.php:290
+#. translators: %s: number of condition rules
+#: app/Services/Trans.php:283
+#, php-format
+msgid "With %s condition"
+msgid_plural "With %s conditions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Services/Trans.php:284
 msgid "Wrap long lines in the editor"
 msgstr ""
 
-#: app/Services/Trans.php:291
+#: app/Services/Trans.php:285
 msgid "Write your CSS code here"
 msgstr ""
 
-#: app/Services/Trans.php:292
+#: app/Services/Trans.php:286
 msgid "Write your JavaScript code here"
 msgstr ""
 
-#: app/Services/Trans.php:293
+#: app/Services/Trans.php:287
 msgid "Write your code here..."
 msgstr ""
 
-#: app/Services/Trans.php:294
+#: app/Services/Trans.php:288
+msgid "You can recover from a fatal error."
+msgstr ""
+
+#: app/Services/Trans.php:289
 msgid "You can view the shortcode after you save this snippet"
 msgstr ""
 
-#: app/Services/Trans.php:295
+#: app/Services/Trans.php:290
 msgid "Your Safe Mode URL"
 msgstr ""
 
-#: app/Services/Trans.php:296
+#: app/Services/Trans.php:291
 msgid "Your Snippet Name"
 msgstr ""
 
 #. translators: %s: HTTP status code, for example 403
-#: app/Services/Trans.php:298
+#: app/Services/Trans.php:293
 #, php-format
 msgid "Your server blocked this request (HTTP %s)"
 msgstr ""
 
 #. translators: %s: HTTP status code, for example 500
-#: app/Services/Trans.php:300
+#: app/Services/Trans.php:295
 #, php-format
 msgid "Your server returned an error (HTTP %s)"
 msgstr ""
 
-#: app/Services/Trans.php:301
-msgid "Your snippets no longer depend on this plugin"
+#: app/Services/Trans.php:296
+msgid "Your snippets keep running even if you deactivate or delete FluentSnippets."
 msgstr ""
 
-#: app/Services/Trans.php:302
+#: app/Services/Trans.php:297
+msgid "Your snippets load from mu-plugins. They keep running if you delete FluentSnippets, so turn this off first if you want them to stop."
+msgstr ""
+
+#: app/Services/Trans.php:298
 msgid "We highly recommend enabling this option. If it is disabled, your site may go down when one of your scripts has an error."
 msgstr ""
 
-#: app/Services/Trans.php:303
+#: app/Services/Trans.php:299
 msgid "The snippet encountered a fatal error and has been deactivated automatically. Please review your code, fix the issue, and reactivate it."
 msgstr ""
 
-#: app/Services/Trans.php:304
+#: app/Services/Trans.php:300
 msgid "after"
 msgstr ""
 
-#: app/Services/Trans.php:305
+#: app/Services/Trans.php:301
 msgid "before"
 msgstr ""
 
-#: app/Services/Trans.php:306
+#: app/Services/Trans.php:302
 msgid "before days"
 msgstr ""
 
-#: app/Services/Trans.php:307
+#: app/Services/Trans.php:303
 msgid "click to upload"
 msgstr ""
 
-#: app/Services/Trans.php:308
-msgid "dates and relative times"
-msgstr ""
-
-#: app/Services/Trans.php:309
-msgid "delete"
-msgstr ""
-
-#: app/Services/Trans.php:310
+#: app/Services/Trans.php:304
 msgid "does not equal"
 msgstr ""
 
-#: app/Services/Trans.php:311
+#: app/Services/Trans.php:305
 msgid "does not include"
 msgstr ""
 
-#: app/Services/Trans.php:312
+#: app/Services/Trans.php:306
 msgid "ends with"
 msgstr ""
 
-#: app/Services/Trans.php:313
+#: app/Services/Trans.php:307
 msgid "equal"
 msgstr ""
 
-#: app/Services/Trans.php:314
+#: app/Services/Trans.php:308
 msgid "free support, answered in public"
 msgstr ""
 
-#: app/Services/Trans.php:315
+#: app/Services/Trans.php:309
 msgid "how each feature works, with examples"
 msgstr ""
 
-#: app/Services/Trans.php:316
+#: app/Services/Trans.php:310
 msgid "in the date"
 msgstr ""
 
-#: app/Services/Trans.php:317
+#: app/Services/Trans.php:311
 msgid "includes"
 msgstr ""
 
-#: app/Services/Trans.php:318
+#: app/Services/Trans.php:312
 msgid "includes all of"
 msgstr ""
 
-#: app/Services/Trans.php:319
+#: app/Services/Trans.php:313
 msgid "includes in"
 msgstr ""
 
-#: app/Services/Trans.php:320
+#: app/Services/Trans.php:314
 msgid "includes none of (match all)"
 msgstr ""
 
-#: app/Services/Trans.php:321
+#: app/Services/Trans.php:315
+msgid "is"
+msgstr ""
+
+#: app/Services/Trans.php:316
 msgid "it is what keeps the plugin findable"
 msgstr ""
 
-#: app/Services/Trans.php:322
-msgid "moving between them"
-msgstr ""
-
-#: app/Services/Trans.php:323
+#: app/Services/Trans.php:317
 msgid "not equal"
 msgstr ""
 
-#: app/Services/Trans.php:324
+#: app/Services/Trans.php:318
 msgid "not includes in"
 msgstr ""
 
-#: app/Services/Trans.php:325
+#: app/Services/Trans.php:319
 msgid "not within"
 msgstr ""
 
-#: app/Services/Trans.php:326
+#: app/Services/Trans.php:320
 msgid "on GitHub, where the fix will land"
 msgstr ""
 
-#: app/Services/Trans.php:327
-msgid "searching your snippets"
+#: app/Services/Trans.php:321
+msgid "or"
 msgstr ""
 
-#: app/Services/Trans.php:328
-msgid "selected"
-msgstr ""
-
-#: app/Services/Trans.php:329
+#: app/Services/Trans.php:322
 msgid "skipped"
 msgstr ""
 
-#: app/Services/Trans.php:330
+#: app/Services/Trans.php:323
 msgid "starts with"
 msgstr ""
 
-#: app/Services/Trans.php:331
-msgid "the admin screens"
-msgstr ""
-
-#: app/Services/Trans.php:332
-msgid "the code editor"
-msgstr ""
-
-#: app/Services/Trans.php:333
-msgid "the controls"
-msgstr ""
-
-#: app/Services/Trans.php:334
-msgid "the odd jobs"
-msgstr ""
-
-#: app/Services/Trans.php:335
+#: app/Services/Trans.php:324
 msgid "within"
 msgstr ""
 
-#: app/Services/Trans.php:336
+#: app/Services/Trans.php:325
 msgid "within days"
 msgstr ""
