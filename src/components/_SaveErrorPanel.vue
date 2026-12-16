@@ -1,12 +1,10 @@
 <template>
     <div class="fsnip_error_panel">
         <div class="fsnip_error_head">
-            <span class="dashicons dashicons-warning"></span>
-            <div class="fsnip_error_head_text">
-                <h4>{{ details.title || $t('The snippet could not be saved') }}</h4>
-                <!-- translators: %s: line number in the snippet code -->
-                <span v-if="details.line" class="fsnip_error_line">{{ $t('Line %s', details.line) }}</span>
-            </div>
+            <el-icon aria-hidden="true"><Warning/></el-icon>
+            <h2>{{ details.title || $t('The snippet could not be saved') }}</h2>
+            <!-- translators: %s: line number in the snippet code -->
+            <span v-if="details.line" class="fsnip_error_at">{{ $t('Line %s', details.line) }}</span>
         </div>
 
         <!--
@@ -33,6 +31,9 @@
 </template>
 
 <script type="text/babel">
+import {Warning} from '@element-plus/icons-vue';
+import {markRaw} from 'vue';
+
 /**
  * Renders the `error_details` block that every save failure now carries.
  *
@@ -50,11 +51,29 @@
  */
 export default {
     name: 'SaveErrorPanel',
+    components: {
+        Warning: markRaw(Warning)
+    },
     props: {
         details: {
             type: Object,
             required: true
         }
+    },
+    watch: {
+        details() {
+            this.reveal();
+        }
+    },
+    methods: {
+        // The panel sits above the code, so after a save from the foot of a long snippet it
+        // can be off the top of the screen.
+        reveal() {
+            this.$nextTick(() => this.$el.scrollIntoView({block: 'nearest'}));
+        }
+    },
+    mounted() {
+        this.reveal();
     },
     computed: {
         showRaw() {

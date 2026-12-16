@@ -13,38 +13,19 @@
                 </div>
                 <div class="box_actions">
                     <!--
-                        `active-text` draws a word beside the switch, it does not name it -
-                        Element Plus renders it as a sibling span, so the control itself was
-                        still announced as an unnamed switch.
-                    -->
-                    <el-switch activeValue="yes" inactive-value="no" @change="toggleHideInactive"
-                               v-model="hideInactive" :aria-label="$t('Hide Inactives')"
-                               :active-text="$t('Hide Inactives')" />
-
-                    <!--
                         The field filters as you type, so it needs a name of its own: a
-                        placeholder is not a label - it is gone the moment there is a
-                        character in the box, which is exactly when somebody re-reading the
-                        form needs to know what the box is.
+                        placeholder is gone the moment there is a character in the box.
+
+                        autocomplete and a name of its own, because browsers were filling a
+                        saved username into an unnamed text field beside a list.
                     -->
                     <el-input clearable class="fsnip_search" :aria-label="$t('Search snippets')"
-                              size="small" type="text" v-model="search" :placeholder="$t('Search')">
-                        <template #append>
-                            <!--
-                                A magnifier drawn on the end of the field. There is nothing
-                                to press - the list filters on every keystroke - so it is
-                                hidden from assistive technology and taken out of the tab
-                                order rather than being offered as a button that does
-                                nothing when you activate it.
-                            -->
-                            <el-button :icon="SearchIcon" tabindex="-1" aria-hidden="true"/>
-                        </template>
-                    </el-input>
-                    <el-button v-if="canEdit" @click="createSnippet()" type="primary">{{
-                            $t('New Snippet')
-                        }}
-                    </el-button>
+                              name="fsnip_search" autocomplete="off" :prefix-icon="SearchIcon"
+                              type="text" v-model="search" :placeholder="$t('Search snippets')"/>
                     <el-button @click="showImportExport = true;">{{$t('Export/Import')}}</el-button>
+                    <el-button v-if="canEdit" @click="createSnippet()" type="primary">
+                        {{ $t('New Snippet') }}
+                    </el-button>
                 </div>
             </div>
             <div v-if="loadingFirst" class="box_body">
@@ -79,106 +60,69 @@
                         underline was saying.
                     -->
                     <ul class="fsnip_menu" :aria-label="$t('Filter by snippet type')" role="list">
-                        <li :class="{active_item : 'all' == selectedLang}">
-                            <button type="button" @click="changeLang('all')"
-                                    :aria-current="'all' == selectedLang ? 'true' : null">
-                                {{ $t('All Snippets') }}
-                            </button>
-                        </li>
-                        <li v-for="(item, itemKey) in appVars.snippet_types" :key="itemKey"
-                            :class="{active_item : itemKey == selectedLang}">
-                            <button type="button" @click="changeLang(itemKey)"
-                                    :aria-current="itemKey == selectedLang ? 'true' : null">
-                                {{ item.label }} <span class="fsn_label" :class="'fsn_'+itemKey">
-                                {{ item.inline_tag }}
-                            </span>
+                        <li v-for="type in typeTabs" :key="type.value"
+                            :class="{active_item : type.value == selectedLang}">
+                            <button type="button" @click="changeLang(type.value)"
+                                    :aria-current="type.value == selectedLang ? 'true' : null">
+                                {{ type.label }}
+                                <span v-if="type.tag" class="fsn_label" :class="'fsn_' + type.value.toLowerCase()">{{ type.tag }}</span>
+                                <span v-if="type.count !== null" class="fsnip_count">{{ type.count }}</span>
                             </button>
                         </li>
                     </ul>
                     <div class="snip_right_items">
-                        <el-radio-group @change="$storeLocalData('view_type', viewType)" v-model="viewType"
-                                        :aria-label="$t('List layout')">
-                            <el-radio-button value="grouped">{{ $t('Grouped') }}</el-radio-button>
-                            <el-radio-button value="table">{{ $t('Table') }}</el-radio-button>
-                        </el-radio-group>
+                        <!-- The tabs again, for a screen too narrow to hold them. CSS shows one or the other. -->
+                        <el-select class="snip_ac_item fsnip_type_select" :aria-label="$t('Filter by snippet type')"
+                                   :model-value="selectedLang" @change="changeLang">
+                            <el-option v-for="type in typeTabs" :key="type.value" :value="type.value"
+                                       :label="type.value == 'all' ? $t('All types') : type.label"/>
+                        </el-select>
+                        <el-select class="snip_ac_item fsnip_status_select" :aria-label="$t('Filter by status')"
+                                   :empty-values="[null, undefined]" :model-value="selectedStatus" @change="changeStatus">
+                            <el-option v-for="status in statusOptions" :key="status.value" :label="status.label"
+                                       :value="status.value"/>
+                        </el-select>
                         <el-select class="snip_ac_item" :aria-label="$t('Filter by tag')"
                                    clearable :placeholder="$t('All tags')"
                                    filterable v-model="selectedTag">
                             <el-option v-for="tag in tags" :key="tag" :label="tag" :value="tag"></el-option>
                         </el-select>
-                        <!--
-                            v-model:visible, not :visible. Bound one way the popover is
-                            fully controlled, so Element Plus will not close it on an
-                            outside click or a second press of the trigger - the only
-                            thing that ever set it back to false was Apply, which left
-                            the panel stuck open every other way out of it.
-                        -->
-                        <el-popover v-model:visible="showingPop" trigger="click"
-                                    placement="bottom-end" width="auto">
-                            <div class="fct_filter_items">
-                                <h3>{{$t('Sort By')}}</h3>
-                                <div class="fct_sort_options">
-                                    <el-radio-group class="fct_radios_blocks" v-model="sorting.sortBy">
-                                        <el-radio v-for="column in sortingOrderColumns" :key="column.value"
-                                                  :value="column.value">
-                                            {{ column.label }}
-                                        </el-radio>
-                                    </el-radio-group>
-                                </div>
-                                <hr/>
-                                <el-radio-group size="small" v-model="sorting.sortType">
-                                    <el-radio-button value="ASC">{{ $t('Ascending') }}</el-radio-button>
-                                    <el-radio-button value="DESC">{{ $t('Descending') }}</el-radio-button>
-                                </el-radio-group>
-                                <el-button class="fct_sort_apply" @click="applySorting()" type="primary">{{ $t('Apply') }}</el-button>
-                            </div>
-                            <template #reference>
-                                <el-button type="default">
-                                    <el-icon class="fsnip_btn_icon">
-                                        <SortIcon/>
-                                    </el-icon>
-                                    {{ $t('Sort') }}
-                                </el-button>
-                            </template>
-                        </el-popover>
+                        <el-select class="snip_ac_item fsnip_sort_select" :aria-label="$t('Sort By')"
+                                   :model-value="sortValue" @change="changeSorting">
+                            <el-option v-for="option in sortOptions" :key="option.value" :label="option.label"
+                                       :value="option.value"/>
+                        </el-select>
+                        <el-radio-group class="fsnip_view_switch" @change="$storeLocalData('view_type', viewType)"
+                                        v-model="viewType" :aria-label="$t('List layout')">
+                            <el-radio-button value="grouped">{{ $t('Grouped') }}</el-radio-button>
+                            <el-radio-button value="table">{{ $t('Table') }}</el-radio-button>
+                        </el-radio-group>
                     </div>
                 </div>
 
                 <div v-if="!loading">
                     <!--
-                        Every column here is one fact about the snippet, and every row is
-                        the same two lines tall. The previous table put five actions inline
-                        under each title, and that strip wrapped to a second or third line
-                        depending on how long the group name was, so no two rows were the
-                        same height. The actions are now an icon column that appears on
-                        hover, and the two facts that were buried in that strip - the group
-                        and where the snippet runs - are a line under the title and a
-                        column of their own.
+                        A paused snippet is one that broke, so a filter that leaves it out
+                        says so instead of hiding it quietly.
                     -->
+                    <p v-if="snippets.length && hiddenPausedCount" class="fsnip_hidden_note" role="status">
+                        <!-- translators: %s: number of snippets -->
+                        {{ $_n('%s paused snippet is hidden by the status filter.', '%s paused snippets are hidden by the status filter.', hiddenPausedCount) }}
+                        <button type="button" class="fsnip_text_button" @click="changeStatus('paused')">{{ $t('Show paused') }}</button>
+                    </p>
+
                     <div v-if="viewType == 'table' && snippets.length" class="fsnip_table_wrap">
-                    <el-table
-                        v-loading="loading"
-                        :data="snippets"
-                        :row-class-name="tableRowClassName"
-                        class="fsnip_table"
-                    >
+                    <el-table :data="snippets" :row-class-name="tableRowClassName" class="fsnip_table">
                         <!--
-                            80, not 64. This is the first column, so it carries the 20px
-                            left inset the card edge needs on top of Element Plus's own
-                            12px on the right - 32px of padding around a 40px switch. At
-                            64 (and at 70) the switch was wider than the space left for
-                            it, and an overflowing cell renders the ellipsis its
-                            text-overflow asks for: a "..." floating beside every toggle.
+                            The first column carries the card's 20px inset, so it needs the
+                            room for that and the switch. Narrower than this and the cell
+                            draws an ellipsis beside every switch.
                         -->
-                        <el-table-column width="80" class-name="fsnip_col_status" :label="$t('Active')">
+                        <el-table-column width="80" class-name="fsnip_col_status" :label="$_x('Active', 'Snippet status')">
                             <template #default="scope">
-                                <!-- A snippet that fataled has no toggle; the title says Paused. -->
                                 <!--
-                                    The toggle has to name the snippet it belongs to. A
-                                    column of these is a column of controls called nothing
-                                    but "switch", and the only thing distinguishing one
-                                    from the next is which row it is on - which is the one
-                                    fact a screen reader user does not have.
+                                    The switch names its snippet. Otherwise this is a column
+                                    of controls all called "switch".
                                 -->
                                 <el-switch v-if="!scope.row.error" v-model="scope.row.status" active-value="published"
                                            inactive-value="draft" :disabled="!canEdit"
@@ -187,7 +131,7 @@
                             </template>
                         </el-table-column>
 
-                        <el-table-column min-width="270" :label="$t('Title')">
+                        <el-table-column min-width="280" :label="$t('Snippet')">
                             <template #default="scope">
                                 <div class="fsnip_row_head">
                                     <!-- The title attribute is what a truncated name is read with. -->
@@ -195,80 +139,14 @@
                                                  :to="{ name: 'edit_snippet', params: { snippet_name: scope.row.file_name } }">
                                         {{ scope.row.name }}
                                     </router-link>
-                                    <!--
-                                        The toggle in the column to the left is a control,
-                                        not a label - it says what pressing it will do, not
-                                        what the snippet is. The word stays.
-                                    -->
-                                    <span v-if="scope.row.error" class="fsnip_tag is_error">{{ $t('Paused') }}</span>
-                                    <span v-else class="fsnip_tag"
-                                          :class="(scope.row.status == 'published') ? 'is_success' : 'is_warning'">
-                                        {{ scope.row.status }}
-                                    </span>
+                                    <span v-if="scope.row.error" class="fsnip_tag is_error">{{ $_x('Paused', 'Snippet status') }}</span>
                                 </div>
-                                <!--
-                                    The line under the title: which group the snippet is
-                                    filed in, then what you can do to it. The actions are
-                                    always on rather than revealed on hover - there is room
-                                    for them here, and an action you can see is one you do
-                                    not have to discover.
-
-                                    Always rendered, even for an ungrouped snippet: the row
-                                    is two lines tall and an empty line still has to occupy
-                                    one of them.
-                                -->
-                                <div class="fsnip_row_meta">
-                                    <span v-if="scope.row.group" class="fsnip_row_group">
-                                        <el-icon aria-hidden="true"><FolderOpened/></el-icon><span
-                                        class="fsnip_sr_only">{{ $t('Group') }}: </span><span>{{ scope.row.group }}</span>
-                                    </span>
-
-                                    <!--
-                                        Each action names its snippet. "Edit", forty times
-                                        over, is forty controls with the same name and no
-                                        way to tell which row you are on; the visible label
-                                        is the icon's position in the row, and that is
-                                        precisely what is unavailable here.
-                                    -->
-                                    <div class="fsnip_row_actions">
-                                        <router-link class="fsnip_row_action" :title="$t('Edit')"
-                                                     :aria-label="/* translators: %s: snippet name */ $t('Edit %s', scope.row.name)"
-                                                     :to="{ name: 'edit_snippet', params: { snippet_name: scope.row.file_name } }">
-                                            <el-icon aria-hidden="true"><EditPen/></el-icon>
-                                        </router-link>
-                                        <button type="button" class="fsnip_row_action" :title="$t('Download')"
-                                                :aria-label="/* translators: %s: snippet name */ $t('Download %s', scope.row.name)"
-                                                @click="exportSnippets([scope.row.file_name])">
-                                            <el-icon aria-hidden="true"><Download/></el-icon>
-                                        </button>
-                                        <el-popconfirm v-if="canEdit" width="220" @confirm="confirmDeleteSnippet(scope.row)"
-                                                       :title="$t('Delete this snippet?')">
-                                            <template #reference>
-                                                <button type="button" class="fsnip_row_action is_danger"
-                                                        :title="$t('Delete')"
-                                                        :aria-label="/* translators: %s: snippet name */ $t('Delete %s', scope.row.name)">
-                                                    <el-icon aria-hidden="true"><Delete/></el-icon>
-                                                </button>
-                                            </template>
-                                        </el-popconfirm>
-                                    </div>
-                                </div>
+                                <span v-if="scope.row.error" class="fsnip_row_sub fsnip_error_text" :title="scope.row.error">{{ scope.row.error }}</span>
+                                <span v-else class="fsnip_row_sub" :title="scope.row.description">{{ scope.row.description }}</span>
                             </template>
                         </el-table-column>
 
-                        <el-table-column :label="$t('Description')" min-width="175">
-                            <template #default="scope">
-                                <span v-if="scope.row.error" class="fsnip_row_desc fsnip_error_text">
-                                    {{ scope.row.error }}
-                                </span>
-                                <span v-else-if="scope.row.description" class="fsnip_row_desc">
-                                    {{ scope.row.description }}
-                                </span>
-                                <span v-else class="fsnip_row_blank">&mdash;</span>
-                            </template>
-                        </el-table-column>
-
-                        <el-table-column :label="$t('Type')" width="96">
+                        <el-table-column :label="$t('Type')" width="120">
                             <template #default="scope">
                                 <span v-if="scope.row.type" class="fsn_label" :class="'fsn_'+scope.row.type.toLowerCase()">
                                     {{ getLangLabelName(scope.row.type) }}
@@ -276,246 +154,100 @@
                             </template>
                         </el-table-column>
 
-                        <!--
-                            Priority sits in this column rather than under the title
-                            because it is not a property of the snippet, it is the order it
-                            runs in against everything else on the same hook - so it only
-                            means anything next to the hook. Inline beside it, the way the
-                            status sits beside the title.
-
-                            A glyph and the number, not the word: "Priority" spelled out on
-                            every row is one column of the same six letters repeated, and
-                            the number is the only part that varies. The word is still
-                            there for anyone who needs it, on the tooltip and for screen
-                            readers.
-                        -->
-                        <el-table-column :label="$t('Runs At')" width="200">
+                        <el-table-column :label="$t('Runs at')" width="210">
                             <template #default="scope">
-                                <div class="fsnip_row_hook">
-                                    <span class="fsnip_row_runs">
-                                        <el-icon aria-hidden="true">
-                                            <svg viewBox="0 0 8 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path
-                                                d="M3 0l-3 5h2v3l3-5h-2v-3z" transform="translate(1)"></path></svg>
-                                        </el-icon>
-                                        {{ getRunAtName(scope.row.run_at) }}
-                                    </span>
-                                    <!--
-                                        The word "Priority" is real text now, not an
-                                        aria-label. aria-label is only honoured on
-                                        interactive elements and a handful of roles - on a
-                                        plain <span> most screen readers ignore it outright,
-                                        so this cell was read as a bare number with nothing
-                                        saying what the number was.
-                                    -->
-                                    <span class="fsnip_row_priority"
-                                          :title="/* translators: %s: the snippet's priority number */ $t('Priority %s', scope.row.priority)">
-                                        <el-icon aria-hidden="true">
-                                            <!-- Descending bars: a queue, shortest last. -->
-                                            <svg viewBox="0 0 12 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                                <rect x="0" y="1" width="12" height="1.7" rx=".85"/>
-                                                <rect x="0" y="5.15" width="8" height="1.7" rx=".85"/>
-                                                <rect x="0" y="9.3" width="4" height="1.7" rx=".85"/>
-                                            </svg>
-                                        </el-icon><span class="fsnip_sr_only">{{ $t('Priority') }}</span>{{ scope.row.priority }}
-                                    </span>
+                                <span class="fsnip_row_main">{{ getRunAtName(scope.row) }}</span>
+                                <div class="fsnip_row_notes">
+                                    <button v-if="scope.row.run_at == 'shortcode'" type="button" class="fsnip_text_button"
+                                            :aria-label="/* translators: %s: snippet name */ $t('Copy the shortcode for %s', scope.row.name)"
+                                            @click="copyShortcode(scope.row.file_name)">{{ $t('Copy shortcode') }}</button>
+                                    <!-- translators: %s: number of condition rules -->
+                                    <span v-if="conditionCount(scope.row)">{{ $_n('With %s condition', 'With %s conditions', conditionCount(scope.row)) }}</span>
+                                    <!-- Ten is what every snippet starts with, so only a changed one is worth a word. -->
+                                    <span v-if="scope.row.priority != 10"><!-- translators: %s: the snippet's priority number -->{{ $t('Priority %s', scope.row.priority) }}</span>
                                 </div>
                             </template>
                         </el-table-column>
 
-                        <el-table-column :label="$t('Tags')" width="150">
+                        <el-table-column :label="$t('Group and tags')" width="180">
                             <template #default="scope">
-                                <div v-if="tagList(scope.row).length" class="fsnip_row_tags">
-                                    <span v-for="tag in tagList(scope.row)" :key="tag" class="fsnip_chip">{{ tag }}</span>
-                                </div>
-                                <span v-else class="fsnip_row_blank">&mdash;</span>
+                                <span class="fsnip_row_main" :title="scope.row.group">{{ scope.row.group || $t('No group') }}</span>
+                                <span class="fsnip_row_sub" :title="tagList(scope.row).join(', ')">{{ tagList(scope.row).join(', ') }}</span>
                             </template>
                         </el-table-column>
 
-                        <el-table-column :label="$t('Updated')" width="108">
+                        <el-table-column :label="$t('Updated')" width="120">
                             <template #default="scope">
                                 <span class="fsnip_row_when">{{ relativeTimeFromUtc(scope.row.updated_at) }}</span>
                             </template>
                         </el-table-column>
+
+                        <el-table-column width="92" class-name="fsnip_col_actions">
+                            <template #header><span class="fsnip_sr_only">{{ $t('Actions') }}</span></template>
+                            <template #default="scope">
+                                <snippet-row-actions :snippet="scope.row" @remove="confirmDeleteSnippet(scope.row)"/>
+                            </template>
+                        </el-table-column>
                     </el-table>
                     </div>
-                    <div v-else-if="snippets.length && groupedSnippets" v-loading="loading" class="groups_snippets">
-                        <div v-for="(group, groupName) in groupedSnippets.groups" :key="groupName" class="fsnip_group">
+                    <div v-else-if="snippets.length" class="groups_snippets">
+                        <div v-for="(group, groupIndex) in groupedSnippets" :key="group.key" class="fsnip_group">
                             <!--
-                                One button, not a clickable icon beside a clickable span.
-                                Neither of those was reachable by keyboard at all, so a
-                                collapsed group could not be opened without a mouse - and
-                                nothing said the group was collapsed in the first place.
-                                aria-expanded and aria-controls are that missing sentence.
+                                A button inside the heading, so a collapsed group can be
+                                opened from the keyboard. aria-expanded says which it is.
                             -->
                             <h2 class="group_name">
-                                <button type="button" @click="toggleGroupView(groupName)"
-                                        :aria-expanded="groupCollapsed[groupName] ? 'false' : 'true'"
-                                        :aria-controls="'fsnip_group_' + groupName">
+                                <button type="button" @click="toggleGroupView(group.key)"
+                                        :aria-expanded="groupCollapsed[group.key] ? 'false' : 'true'"
+                                        :aria-controls="'fsnip_group_' + groupIndex">
                                     <el-icon aria-hidden="true">
-                                        <FolderOpened v-if="!groupCollapsed[groupName]"/>
+                                        <FolderOpened v-if="!groupCollapsed[group.key]"/>
                                         <FolderClosed v-else/>
                                     </el-icon>
                                     <span>{{ group.label }}</span>
+                                    <span class="fsnip_count">{{ group.snippets.length }}</span>
                                 </button>
                             </h2>
-                            <ul v-if="!groupCollapsed[groupName]" class="group_files"
-                                :id="'fsnip_group_' + groupName">
-                                <li v-for="snippet in group.snippets" :class="'fsnip_status_'+snippet.status"
+                            <ul v-show="!groupCollapsed[group.key]" class="group_files" :id="'fsnip_group_' + groupIndex">
+                                <li v-for="snippet in group.snippets" :class="tableRowClassName({row: snippet})"
                                     :key="snippet.file_name" class="group_file">
-                                    <!--
-                                        A link, not a div that calls $router.push. The row
-                                        opens the editor, which is what a link does - and as
-                                        a div it could not be tabbed to, could not be
-                                        activated with Enter, was announced as nothing at
-                                        all, and could not be opened in a new tab by anyone,
-                                        mouse or not.
-                                    -->
+                                    <!-- A link, so it can be tabbed to and opened in a new tab. -->
                                     <router-link
                                         :to="{ name: 'edit_snippet', params: { snippet_name: snippet.file_name } }"
                                         class="group_file_name">
-                                        <el-icon aria-hidden="true">
-                                            <Document/>
-                                        </el-icon>
-                                        {{ snippet.name }}
-                                        <template v-if="snippet.error">
-                                            <span class="fsn_label fsn_error">{{$t('Error:')}}</span>
-                                            <span class="fsnip_error_text">
-                                            {{ limitChars(snippet.error, 100) }}
+                                        <span class="fsnip_file_title">
+                                            <el-icon aria-hidden="true"><Document/></el-icon>
+                                            <span>{{ snippet.name }}</span>
                                         </span>
-                                        </template>
-                                        <span v-else class="fsn_label" :class="'fsn_'+snippet.type.toLowerCase()">
-                                            {{ getLangLabelName(snippet.type) }}
-                                    </span>
-                                        <span class="fsn_label">
-                                        <el-icon aria-hidden="true">
-                                                <svg viewBox="0 0 8 8" fill="currentColor"
-                                                     xmlns="http://www.w3.org/2000/svg"><path
-                                                    d="M3 0l-3 5h2v3l3-5h-2v-3z" transform="translate(1)"></path></svg>
-                                        </el-icon>
-                                        {{ getRunAtName(snippet.run_at) }}
-                                    </span>
+                                        <span class="fsnip_file_facts">
+                                            <span class="fsn_label" :class="'fsn_'+snippet.type.toLowerCase()">{{ getLangLabelName(snippet.type) }}</span>
+                                            <template v-if="snippet.error">
+                                                <span class="fsnip_tag is_error">{{ $_x('Paused', 'Snippet status') }}</span>
+                                                <span class="fsnip_file_error fsnip_error_text" :title="snippet.error">{{ snippet.error }}</span>
+                                            </template>
+                                            <template v-else>
+                                                <span class="fsn_label">{{ getRunAtName(snippet) }}</span>
+                                                <!-- translators: %s: number of condition rules -->
+                                                <span v-if="conditionCount(snippet)">{{ $_n('%s condition', '%s conditions', conditionCount(snippet)) }}</span>
+                                                <span v-if="snippet.status != 'published'" class="fsnip_file_state">{{ $_x('Inactive', 'Snippet status') }}</span>
+                                            </template>
+                                        </span>
                                     </router-link>
-                                    <!--
-                                        Delete and Download are buttons now. As <span>s they
-                                        took no focus and carried no role, so on this view
-                                        there was no way to delete or download a snippet
-                                        without a mouse - and the popconfirm anchored to the
-                                        delete span could never be opened from the keyboard
-                                        either. The separators are decoration and are hidden
-                                        rather than read out as "pipe" between every action.
-                                    -->
                                     <div class="group_file_meta">
-                                        <div class="snippet_actions">
-                                        <span :title="$t('Updated At:')"><el-icon aria-hidden="true"><Stopwatch/></el-icon>
-                                            <span class="fsnip_sr_only">{{ $t('Updated At:') }} </span>{{
-                                                relativeTimeFromUtc(snippet.updated_at)
-                                            }}</span>
-                                            <span class="fc_middot" aria-hidden="true">|</span>
-                                            <el-popconfirm v-if="canEdit" width="220" @confirm="confirmDeleteSnippet(snippet)"
-                                                           :title="$t('Delete this snippet?')">
-                                                <template #reference>
-                                                    <button type="button" class="fsnip_delete"
-                                                            :aria-label="/* translators: %s: snippet name */ $t('Delete %s', snippet.name)">{{ $t('delete') }}</button>
-                                                </template>
-                                            </el-popconfirm>
-                                            <span class="fc_middot" aria-hidden="true">|</span>
-                                            <button type="button" class="fsnip_download"
-                                                    :aria-label="/* translators: %s: snippet name */ $t('Download %s', snippet.name)"
-                                                    @click="exportSnippets([snippet.file_name])">
-                                            <el-icon aria-hidden="true">
-                                                <download />
-                                            </el-icon>
-                                            {{ $t('Download') }}
-                                        </button>
-
-                                            <span class="fc_middot" aria-hidden="true">|</span>
-                                            <span v-if="!snippet.error">
-                                            <el-switch size="small" :disabled="!canEdit" v-model="snippet.status" active-value="published"
-                                                       inactive-value="draft"
-                                                       :aria-label="/* translators: %s: snippet name */ $t('Activate %s', snippet.name)"
-                                                       @change="updateSnippetStatus(snippet)"></el-switch>
-                                            {{ snippet.status }}
-                                        </span>
-                                        </div>
+                                        <span class="fsnip_row_when" :title="$t('Updated')">{{ relativeTimeFromUtc(snippet.updated_at) }}</span>
+                                        <snippet-row-actions :snippet="snippet" @remove="confirmDeleteSnippet(snippet)"/>
+                                        <el-switch v-if="!snippet.error" :disabled="!canEdit" v-model="snippet.status"
+                                                   active-value="published" inactive-value="draft"
+                                                   :aria-label="/* translators: %s: snippet name */ $t('Activate %s', snippet.name)"
+                                                   @change="updateSnippetStatus(snippet)"></el-switch>
                                     </div>
                                 </li>
                             </ul>
                         </div>
-                        <ul v-if="groupedSnippets.roots.length" class="group_files roots_files">
-                            <li v-for="snippet in groupedSnippets.roots" :class="'fsnip_status_'+snippet.status"
-                                :key="snippet.file_name" class="group_file">
-                                <!-- A link, for the same reasons as the grouped rows above. -->
-                                <router-link
-                                    :to="{ name: 'edit_snippet', params: { snippet_name: snippet.file_name } }"
-                                    class="group_file_name">
-                                    <el-icon aria-hidden="true">
-                                        <Document/>
-                                    </el-icon>
-                                    {{ snippet.name }}
-                                    <template v-if="snippet.error">
-                                    <span class="fsn_label fsn_error">{{ $t('Error:') }}</span>
-                                        <span class="fsnip_error_text">{{
-                                                limitChars(snippet.error, 100)
-                                            }}</span>
-                                    </template>
-                                    <span v-else class="fsn_label" :class="'fsn_'+snippet.type.toLowerCase()">
-                                        {{ getLangLabelName(snippet.type) }}
-                                </span>
-                                    <span class="fsn_label">
-                                    <el-icon aria-hidden="true">
-                                            <svg viewBox="0 0 8 8" fill="currentColor"
-                                                 xmlns="http://www.w3.org/2000/svg"><path
-                                                d="M3 0l-3 5h2v3l3-5h-2v-3z" transform="translate(1)"></path></svg>
-                                    </el-icon>
-                                    {{ getRunAtName(snippet.run_at) }}
-                                </span>
-                                </router-link>
-                                <div class="group_file_meta">
-                                    <div class="snippet_actions">
-                                    <span v-if="!snippet.error"
-                                          class="snippet_desc">{{ limitChars(snippet.description, 50) }}</span>
-                                        <span :title="$t('Updated At:')"><el-icon aria-hidden="true"><Stopwatch/></el-icon>
-                                        <span class="fsnip_sr_only">{{ $t('Updated At:') }} </span>{{ relativeTimeFromUtc(snippet.updated_at) }}
-                                    </span>
-                                        <span class="fc_middot" aria-hidden="true">|</span>
-                                        <el-popconfirm v-if="canEdit" width="220" @confirm="confirmDeleteSnippet(snippet)"
-                                                       :title="$t('Delete this snippet?')">
-                                            <template #reference>
-                                                <button type="button" class="fsnip_delete"
-                                                        :aria-label="/* translators: %s: snippet name */ $t('Delete %s', snippet.name)">{{ $t('delete') }}</button>
-                                            </template>
-                                        </el-popconfirm>
-                                        <span class="fc_middot" aria-hidden="true">|</span>
-                                        <button type="button" class="fsnip_download"
-                                                :aria-label="/* translators: %s: snippet name */ $t('Download %s', snippet.name)"
-                                                @click="exportSnippets([snippet.file_name])">
-                                        <el-icon aria-hidden="true">
-                                            <download />
-                                        </el-icon>
-                                        {{ $t('Download') }}
-                                    </button>
-                                        <span class="fc_middot" aria-hidden="true">|</span>
-                                        <span>
-                                        <el-switch v-if="!snippet.error" size="small" :disabled="!canEdit" v-model="snippet.status"
-                                                   active-value="published" inactive-value="draft"
-                                                   :aria-label="/* translators: %s: snippet name */ $t('Activate %s', snippet.name)"
-                                                   @change="updateSnippetStatus(snippet)"></el-switch>
-                                        {{ snippet.status }}
-                                    </span>
-                                    </div>
-                                </div>
-                            </li>
-                        </ul>
                     </div>
                     <div v-else class="fsnip_empty">
                         <p>{{$t('Sorry, no snippets found based on your filter.')}}</p>
-                        <p v-if="hiddenInactiveCount">
-                            {{ $t('Inactive snippets hidden by the Hide Inactives filter') }} ({{ hiddenInactiveCount }})
-                        </p>
                         <div class="fsnip_empty_actions">
-                            <el-button v-if="hiddenInactiveCount" @click="toggleHideInactive('no')" type="primary">
-                                {{ $t('Show Inactive Snippets') }}
-                            </el-button>
                             <el-button @click="resetFilters()">{{ $t('Reset Filters') }}</el-button>
                         </div>
                     </div>
@@ -550,11 +282,12 @@
 </template>
 
 <script type="text/babel">
-import {Search, FolderOpened, Folder, Document, Stopwatch, Sort, Download, EditPen, Delete} from '@element-plus/icons-vue';
+import {Search, FolderOpened, Folder, Document} from '@element-plus/icons-vue';
 import {markRaw} from 'vue';
 import each from 'lodash/each';
 import Fuse from 'fuse.js'
 import ImportExportChoice from "./ExportImport/ImportExportChoice.vue";
+import SnippetRowActions from './_SnippetRowActions.vue';
 
 export default {
     name: 'Dashboard',
@@ -578,26 +311,8 @@ export default {
             tags: [],
             selectedTag: '',
             viewType: 'grouped',
-            hideInactive: 'no',
-            sortingOrderColumns: [
-                {
-                    value: 'name',
-                    label: this.$t('Name')
-                },
-                {
-                    value: 'created_at',
-                    label: this.$t('Created At')
-                },
-                {
-                    value: 'updated_at',
-                    label: this.$t('Updated At')
-                },
-                {
-                    value: 'priority',
-                    label: this.$t('Priority')
-                }
-            ],
-            showingPop: false,
+            selectedStatus: '',
+            typeCounts: null,
             groupCollapsed: {},
             showImportExport: false,
             loadedDone: false
@@ -606,13 +321,9 @@ export default {
     components: {
         FolderOpened: markRaw(FolderOpened),
         Document: markRaw(Document),
-        Stopwatch: markRaw(Stopwatch),
-        SortIcon: markRaw(Sort),
         FolderClosed: markRaw(Folder),
         ImportExportChoice,
-        Download: markRaw(Download),
-        EditPen: markRaw(EditPen),
-        Delete: markRaw(Delete)
+        SnippetRowActions
     },
     methods: {
         changePage(page) {
@@ -627,18 +338,21 @@ export default {
             }
             this.$storeLocalData('group_collapsed', this.groupCollapsed);
         },
-        applySorting() {
+        changeSorting(value) {
+            const [sortBy, sortType] = value.split(':');
+            this.sorting = {sortBy, sortType};
             this.$storeLocalData('snippet_sorting', this.sorting);
             this.getSnippets();
         },
-        toggleHideInactive(value) {
-            this.hideInactive = value == 'yes' ? 'yes' : 'no';
-            this.$storeLocalData('hide_inactive', this.hideInactive);
+        changeStatus(status) {
+            this.selectedStatus = status;
+            this.$storeLocalData('snippet_status', status);
+            this.Storage.remove('hide_inactive');
         },
         resetFilters() {
             this.search = '';
             this.selectedTag = '';
-            this.toggleHideInactive('no');
+            this.changeStatus('');
             this.changeLang('all');
         },
         changeLang(lang) {
@@ -670,7 +384,6 @@ export default {
                 });
         },
         getSnippets() {
-            this.showingPop = false;
             this.loading = true;
             return this.$get('snippets', {
                 per_page: this.paginate.per_page,
@@ -682,6 +395,8 @@ export default {
                 .then(response => {
                     this.rawSnippets = response.snippets.data || [];
                     this.paginate.total = response.snippets.total || 0;
+
+                    this.typeCounts = response.type_counts || null;
 
                     if (response.tags) {
                         this.tags = response.tags;
@@ -700,39 +415,32 @@ export default {
                     this.loadingFirst = false;
                 });
         },
-        tableRowClassName({row, rowIndex}) {
+        tableRowClassName({row}) {
             if (row.error) {
                 return 'fsnip_status_error';
             }
             return 'fsnip_status_' + row.status;
         },
-        /**
-         * A snippet's tags, as a list.
-         *
-         * They are stored as one comma-separated string, which the table used to print
-         * verbatim - "analytics,tracking", no space, no chip, indistinguishable from a
-         * description. Split here so the cell can render one chip per tag.
-         *
-         * @param {Object} snippet
-         * @returns {String[]}
-         */
         tagList(snippet) {
-            if (!snippet.tags) {
-                return [];
-            }
-
-            return snippet.tags.split(',')
+            return (snippet.tags || '').split(',')
                 .map(tag => tag.trim())
                 .filter(tag => tag);
         },
-        limitChars(string, limit = 100) {
-            if (!string) {
-                return '--';
+        conditionCount(snippet) {
+            const condition = snippet.condition;
+
+            if (!condition || condition.status != 'yes' || !Array.isArray(condition.items)) {
+                return 0;
             }
-            if (string.length > limit) {
-                return string.substring(0, limit) + '...';
+
+            return condition.items.reduce((total, group) => total + (Array.isArray(group) ? group.length : 0), 0);
+        },
+        hasStatus(snippet, status) {
+            if (snippet.error) {
+                return status == 'paused';
             }
-            return string;
+
+            return status == (snippet.status == 'published' ? 'active' : 'inactive');
         },
         createSnippet() {
             this.$router.push({name: 'create_snippet'});
@@ -767,82 +475,86 @@ export default {
                     }, 2000);
                 });
         },
-        getRunAtName(runAt) {
-            const trans = {
-                'all': this.$t('Everywhere'),
-                'backend': this.$t('Admin only'),
-                'frontend': this.$t('Frontend only'),
-                'wp_head': this.$t('Frontend head'),
-                'wp_footer': this.$t('Frontend footer'),
-                'wp_body_open': this.$t('Frontend body open'),
-                'before_content': this.$t('Before post content'),
-                'after_content': this.$t('After post content'),
-                'admin_head': this.$t('Backend Head'),
-                'admin_footer': this.$t('Backend footer'),
-                'everywhere': this.$t('Everywhere')
-            };
+        getRunAtName(snippet) {
+            const type = this.appVars.snippet_types[snippet.type];
+            const location = type && type.running_locations[snippet.run_at];
 
-            return trans[runAt] || runAt;
+            return location ? location.label : snippet.run_at;
         }
     },
     computed: {
+        typeTabs() {
+            const counts = this.typeCounts;
+            const tabs = Object.keys(this.appVars.snippet_types).map(type => ({
+                value: type,
+                label: this.appVars.snippet_types[type].label,
+                tag: this.appVars.snippet_types[type].inline_tag,
+                count: counts ? (counts[type] || 0) : null
+            }));
+
+            return [{
+                value: 'all',
+                label: this.$t('All'),
+                count: counts ? Object.values(counts).reduce((total, count) => total + count, 0) : null
+            }, ...tabs];
+        },
+        statusOptions() {
+            return [
+                {value: '', label: this.$t('Any status')},
+                {value: 'active', label: this.$_x('Active', 'Snippet status')},
+                {value: 'inactive', label: this.$_x('Inactive', 'Snippet status')},
+                {value: 'paused', label: this.$_x('Paused', 'Snippet status')}
+            ];
+        },
+        sortOptions() {
+            return [
+                {value: 'created_at:DESC', label: this.$t('Newest first')},
+                {value: 'created_at:ASC', label: this.$t('Oldest first')},
+                {value: 'updated_at:DESC', label: this.$t('Recently updated')},
+                {value: 'updated_at:ASC', label: this.$t('Least recently updated')},
+                {value: 'name:ASC', label: this.$t('Name, A to Z')},
+                {value: 'name:DESC', label: this.$t('Name, Z to A')},
+                {value: 'priority:ASC', label: this.$t('Priority, low to high')},
+                {value: 'priority:DESC', label: this.$t('Priority, high to low')}
+            ];
+        },
+        sortValue() {
+            return this.sorting.sortBy + ':' + this.sorting.sortType;
+        },
+        // Groups run A to Z. Inside a group the snippets keep the order the list is sorted in.
         groupedSnippets() {
-            if (this.viewType == 'table') {
-                return null;
-            }
             const groups = {};
 
-            const roots = [];
-
             each(this.snippets, (snippet) => {
-                let group = snippet.group;
-                if (!group) {
-                    roots.push(snippet);
-                } else {
-                    if (!groups[group]) {
-                        groups[group] = {
-                            label: group,
-                            snippets: []
-                        };
-                    }
-                    groups[group].snippets.push(snippet);
+                const label = snippet.group || '';
+
+                if (!groups[label]) {
+                    groups[label] = {key: 'group:' + label, label: label, snippets: []};
                 }
+
+                groups[label].snippets.push(snippet);
             });
 
-            // values from groups
-            const groupArray = Object.values(groups);
+            const ungrouped = groups[''];
+            delete groups[''];
 
-            // sort each group snippets by name
-            groupArray.forEach((group) => {
-                group.snippets.sort((a, b) => {
-                    return a.name.localeCompare(b.name);
-                });
-            });
+            const sorted = Object.values(groups).sort((a, b) => a.label.localeCompare(b.label));
 
-            // Short the groups by label
-            groupArray.sort((a, b) => {
-                return a.label.localeCompare(b.label);
-            });
+            if (ungrouped) {
+                sorted.push({...ungrouped, label: this.$t('No group')});
+            }
 
-            // short the roots with name
-            roots.sort((a, b) => {
-                return a.name.localeCompare(b.name);
-            });
-
-            return {
-                groups: groupArray,
-                roots: roots
-            };
+            return sorted;
         },
-        hiddenInactiveCount() {
-            if (this.hideInactive != 'yes') {
+        hiddenPausedCount() {
+            if (!this.selectedStatus || this.selectedStatus == 'paused') {
                 return 0;
             }
-            // exact complement of the hideInactive filter on the snippets computed
-            return this.rawSnippets.filter((snippet) => snippet.status !== 'published').length;
+
+            return this.rawSnippets.filter(snippet => snippet.error).length;
         },
         is_empty() {
-            // search, tag and hideInactive are client side filters over rawSnippets,
+            // search, tag and status are client side filters over rawSnippets,
             // so they must not be taken into account here. Otherwise the onboarding
             // screen gets skipped on a fresh install when one of them is active.
             // paginate.total covers every page, so landing on an emptied out page
@@ -850,28 +562,14 @@ export default {
             return !this.paginate.total && this.selectedLang == 'all';
         },
         snippets() {
-
-            if (!this.search && !this.selectedTag && this.hideInactive != 'yes') {
-                return this.rawSnippets;
-            }
-
             let snippets = this.rawSnippets;
 
             if (this.selectedTag) {
-                snippets = snippets.filter((snippet) => {
-                    const tags = snippet.tags || '';
-                    if (!tags) {
-                        return false;
-                    }
-                    const tagsArr = tags.split(',');
-                    return tagsArr.includes(this.selectedTag);
-                });
+                snippets = snippets.filter(snippet => this.tagList(snippet).includes(this.selectedTag));
             }
 
-            if(this.hideInactive === 'yes') {
-                snippets = snippets.filter((snippet) => {
-                    return snippet.status === 'published';
-                });
+            if (this.selectedStatus) {
+                snippets = snippets.filter(snippet => this.hasStatus(snippet, this.selectedStatus));
             }
 
             if (!this.search) {
@@ -891,11 +589,18 @@ export default {
     },
     created() {
         this.viewType = this.$getLocalData('view_type', 'grouped');
-        this.sorting = this.$getLocalData('snippet_sorting', {
-            sortType: 'DESC',
-            sortBy: 'created_at'
-        });
-        this.hideInactive = this.$getLocalData('hide_inactive', 'no');
+
+        const sorting = this.$getLocalData('snippet_sorting', this.sorting);
+        if (this.sortOptions.some(option => option.value == sorting.sortBy + ':' + sorting.sortType)) {
+            this.sorting = sorting;
+        }
+
+        // The status filter took over from a Hide Inactives switch, which is still what a
+        // returning browser has stored.
+        this.selectedStatus = this.$getLocalData(
+            'snippet_status',
+            this.$getLocalData('hide_inactive', 'no') == 'yes' ? 'active' : ''
+        );
         this.groupCollapsed = this.$getLocalData('group_collapsed', {});
 
         this.loadedDone = true;

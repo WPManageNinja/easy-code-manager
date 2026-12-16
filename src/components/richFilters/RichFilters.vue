@@ -1,66 +1,38 @@
 <template>
-    <div class="fc_rich_filters">
-        <table v-if="items.length && !working" class="fc_table">
-            <tbody>
+    <div class="fc_rich_filter">
+        <template v-if="!working">
             <filter-item v-for="(item,itemKey) in items" :view_only="view_only" @removeItem="removeItem(itemKey)" :key="itemKey"
                          :filterLabels="filterLabels" :item="item"/>
-            </tbody>
-        </table>
+        </template>
 
-        <div v-if="items.length == 0" class="fc_filter_intro fc_pad_around_5">
-            <el-popover
-                :placement="isRTL ? 'left' : 'right'"
-                width="450"
-                class="fc_contact_filter_pop"
-                :visible="addVisible">
-                <el-cascader-panel @change="maybeSelected"
-                                   class="fc_filter_input"
-                                   :options="filterOptions"
-                                   v-model="new_item"/>
+        <div v-if="!view_only" class="fc_filter_intro">
+            <!-- v-model:visible, not :visible, so an outside click or a second press closes it. -->
+            <el-popover v-model:visible="addVisible" trigger="click" placement="bottom-start" width="auto"
+                        popper-class="fsnip_rule_picker">
+                <el-cascader-panel @change="maybeSelected" :options="filterOptions" v-model="new_item"/>
                 <template #reference>
-                    <el-button :icon="PlusIcon" @click="addVisible = !addVisible" size="small">
-                        {{$t('Add')}}
-                    </el-button>
+                    <button type="button" class="fsnip_text_button">
+                        <span aria-hidden="true">+</span> {{ $t('Add rule') }}
+                    </button>
                 </template>
             </el-popover>
-            <!-- i18n.node.js cannot see a prop default, so it warns about this line. The
-                 default text is listed in reserved18n.json to keep it translatable. -->
-            {{ $t(add_label) }}
-            <!-- Icon only, so the name has to be written down. -->
-            <el-button class="fc_filter_group_remove" @click="$emit('maybeRemove')" size="small" type="danger"
-                       :aria-label="$t('Remove this condition group')">
-                <el-icon aria-hidden="true"><delete-icon /></el-icon>
-            </el-button>
-        </div>
-
-        <div v-else-if="!view_only" class="fc_filter_intro fc_pad_around_5">
-            <el-popover
-                :placement="isRTL ? 'left' : 'right'"
-                width="450"
-                :visible="addVisible">
-                <el-cascader-panel @change="maybeSelected"
-                                   class="fc_filter_input"
-                                   :options="filterOptions"
-                                   v-model="new_item"/>
-                <template #reference>
-                    <el-button :icon="PlusIcon" @click="addVisible = !addVisible" size="small">
-                        {{$t('And')}}
-                    </el-button>
-                </template>
-            </el-popover>
+            <button v-if="!items.length && removable" type="button" class="fsnip_remove" @click="$emit('maybeRemove')"
+                    :aria-label="$t('Remove this condition group')" :title="$t('Remove this condition group')">
+                <el-icon aria-hidden="true"><close-icon /></el-icon>
+            </button>
         </div>
     </div>
 </template>
 <script type="text/babel">
 import FilterItem from './FilterItem.vue';
 import each from 'lodash/each';
-import {Plus, Delete} from '@element-plus/icons-vue'
+import {Close} from '@element-plus/icons-vue'
 import {markRaw} from "vue";
 
 export default {
     name: 'RichFilters',
     components: {
-        'delete-icon': markRaw(Delete),
+        'close-icon': markRaw(Close),
         'filter-item': FilterItem
     },
     props: {
@@ -68,11 +40,9 @@ export default {
             type: Array,
             default: () => []
         },
-        add_label: {
-            type: String,
-            default() {
-                return 'Rich_Filters_Add_Label';
-            }
+        removable: {
+            type: Boolean,
+            default: false
         },
         filterOptions: {
             type: Array,
@@ -91,9 +61,7 @@ export default {
         return {
             addVisible: false,
             new_item: [],
-            working: false,
-            isRTL: false,
-            PlusIcon: markRaw(Plus)
+            working: false
         }
     },
     computed: {

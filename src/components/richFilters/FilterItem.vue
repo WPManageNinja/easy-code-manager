@@ -1,46 +1,43 @@
 <template>
-    <tr>
-        <td class="fc_filter_field">
-            {{ ucFirst(itemConfig.provider) }} <span class="fs_provider_separator">/</span>
-            {{ itemConfig.label }}
+    <div class="fc_filter_row" role="group" :aria-label="ruleName">
+        <div class="fc_filter_field">
+            {{ ruleName }}
             <span v-if="itemConfig.help">
                 <el-tooltip class="item" effect="dark" placement="top-start">
                     <i class="el-icon el-icon-info"></i>
                     <span slot="content" v-html="itemConfig.help"></span>
                 </el-tooltip>
             </span>
-        </td>
-        <td class="fc_filter_operator">
+        </div>
+        <div class="fc_filter_operator">
             <!--
-                This table has no header row, so nothing but position says what the control
-                in a cell is for. On a row of three of them that leaves "Select Operator"
-                as the only clue, and only until something is chosen - after which the cell
-                reads as a bare value belonging to nothing. The name pins it to its rule.
+                Nothing but position says what the control is for once something is chosen,
+                so the name pins it to its rule.
             -->
-            <el-select :disabled="view_only" size="small" :placeholder="$t('Select Operator')"
-                       :aria-label="/* translators: %s: condition name, for example User role */ $t('Operator for the %s condition', itemConfig.label)"
+            <el-select :disabled="view_only" :placeholder="$t('Select Operator')"
+                       :aria-label="/* translators: %s: condition name, for example User role */ $t('Operator for the %s condition', ruleName)"
                        @visible-change="maybeOperatorSelected"
                        v-model="item.operator">
                 <el-option v-for="(optionLabel,option) in operatorOptions" :key="option" :value="option"
                            :label="optionLabel"></el-option>
             </el-select>
-        </td>
-        <td :class="'fnsip_filter_'+itemConfig.type" class="fc_filter_value">
+        </div>
+        <div :class="'fnsip_filter_'+itemConfig.type" class="fc_filter_value">
             <template v-if="item.operator == 'is_null' || item.operator == 'not_null'">
                 --
             </template>
             <template v-else>
-                <el-input :disabled="view_only" size="small"
+                <el-input :disabled="view_only"
                           v-if="!itemConfig.type || itemConfig.type == 'text' || itemConfig.type == 'extended_text' || itemConfig.type == 'nullable_text'"
                           :placeholder="$t('Condition Value')"
                           type="text" v-model="item.value"/>
-                <el-input :disabled="view_only" size="small" v-else-if="itemConfig.type == 'numeric'" type="number"
+                <el-input :disabled="view_only" v-else-if="itemConfig.type == 'numeric'" type="number"
                           :placeholder="$t('Condition Value')"
                           :min="itemConfig.min"
                           v-model="item.value"/>
                 <template v-if="itemConfig.type == 'selections'">
                     <template v-if="itemConfig.options">
-                        <el-select :disabled="view_only" size="small" :multiple="itemConfig.is_multiple"
+                        <el-select :disabled="view_only" :multiple="itemConfig.is_multiple"
                                    :placeholder="$t('Select Option')"
                                    v-model="item.value">
                             <el-option v-for="(optionLabel,option) in itemConfig.options" :key="option" :value="option"
@@ -54,7 +51,7 @@
                 </template>
                 <template
                     v-else-if="itemConfig.type == 'single_assert_option' || itemConfig.type == 'straight_assert_option'">
-                    <el-select size="small" :placeholder="$t('Select Option')" :disabled="view_only"
+                    <el-select :placeholder="$t('Select Option')" :disabled="view_only"
                                v-model="item.value">
                         <el-option v-for="(optionLabel,option) in itemConfig.options" :key="option" :value="option"
                                    :label="optionLabel"></el-option>
@@ -65,49 +62,38 @@
                 </template>
                 <template v-else-if="itemConfig.type == 'text_comma_in'">
                     <div class="fsnip_value_help" v-if="itemConfig.value_help" v-html="itemConfig.value_help"></div>
-                    <el-input :disabled="view_only" size="small"
+                    <el-input :disabled="view_only"
                               :placeholder="$t('Condition Value')"
                               type="text" v-model="item.value"/>
                 </template>
                 <template v-else-if="itemConfig.type == 'dates'">
-                    <el-input :disabled="view_only" size="small"
+                    <el-input :disabled="view_only"
                               v-if="item.operator == 'days_before' || item.operator == 'days_within'"
                               type="number" :placeholder="$t('Days')" v-model="item.value"/>
                     <el-date-picker v-else-if="item.operator" :type="itemConfig.date_type || 'date'"
                                     :disabled="view_only" :value-format="itemConfig.value_format || 'YYYY-MM-DD'"
-                                    size="small"
                                     v-model="item.value"></el-date-picker>
                 </template>
                 <template v-else-if="itemConfig.type == 'time_range'">
-                    <el-time-picker arrow-control is-range size="small" :value-format="itemConfig.value_format || 'HH:mm:ss'" v-model="item.value"></el-time-picker>
+                    <el-time-picker arrow-control is-range :value-format="itemConfig.value_format || 'HH:mm:ss'" v-model="item.value"></el-time-picker>
                 </template>
                 <template v-else-if="itemConfig.type == 'rest_selections'">
                     <rest-selector  v-model="item.value" :field="itemConfig" />
                 </template>
             </template>
-        </td>
-        <td v-if="!view_only" class="fc_filter_remove">
-            <!--
-                One of these on every row, all icon-only and all called nothing. The name
-                says which condition it removes.
-            -->
-            <el-button
-                @click="removeItem()"
-                size="small"
-                type="danger"
-                :aria-label="/* translators: %s: condition name, for example User role */ $t('Remove the %s condition', itemConfig.label)">
-                <el-icon aria-hidden="true">
-                    <DeleteIcon/>
-                </el-icon>
-            </el-button>
-        </td>
-    </tr>
+        </div>
+        <button v-if="!view_only" type="button" class="fsnip_remove" @click="removeItem()"
+                :title="$t('Remove')"
+                :aria-label="/* translators: %s: condition name, for example User role */ $t('Remove the %s condition', ruleName)">
+            <el-icon aria-hidden="true"><CloseIcon/></el-icon>
+        </button>
+    </div>
 </template>
 
 <script type="text/babel">
 import isArray from 'lodash/isArray';
 import RestSelector from './Elements/_RestSelector.vue';
-import {Delete} from '@element-plus/icons-vue'
+import {Close} from '@element-plus/icons-vue'
 import {markRaw} from "vue";
 
 export default {
@@ -118,7 +104,7 @@ export default {
         // AjaxSelector,
         // TaxonomyTermsSelector,
         // ItemTimesSelection,
-        DeleteIcon: markRaw(Delete),
+        CloseIcon: markRaw(Close),
         RestSelector
     },
     data() {
@@ -193,7 +179,7 @@ export default {
             }
             if (type == 'single_assert_option') {
                 return {
-                    '=': this.$t('equal')
+                    '=': this.$t('is')
                 };
             }
 
@@ -258,6 +244,10 @@ export default {
         itemConfig() {
             const key = this.item.source.join('-');
             return this.filterLabels[key] || {}
+        },
+        // A rule can outlive the plugin its field came from, so it falls back to the stored key.
+        ruleName() {
+            return this.itemConfig.label || this.item.source.join(' / ');
         }
     },
     methods: {

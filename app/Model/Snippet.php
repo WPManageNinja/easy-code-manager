@@ -196,6 +196,21 @@ class Snippet
         return [];
     }
 
+    /**
+     * How many snippets there are of each type, whatever the list is filtered to.
+     *
+     * An object, because PHP would send an empty array as [] and the app reads this by key.
+     *
+     * @return object
+     */
+    public function countByType()
+    {
+        $config = Helper::getIndexedConfig() ?: [];
+        $snippets = array_merge(Arr::get($config, 'published', []), Arr::get($config, 'draft', []));
+
+        return (object)array_count_values(array_column($snippets, 'type'));
+    }
+
     private function sortSnippets($snippets)
     {
         $sortingMaps = [

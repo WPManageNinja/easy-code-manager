@@ -69,8 +69,9 @@ class SnippetsController
         }
 
         $data = [
-            'snippets' => $snippetModel->getIndexedSnippets($perPage, $page),
-            'time'     => current_time('mysql')
+            'snippets'    => $snippetModel->getIndexedSnippets($perPage, $page),
+            'type_counts' => $snippetModel->countByType(),
+            'time'        => current_time('mysql')
         ];
 
         if ($page == 1) {

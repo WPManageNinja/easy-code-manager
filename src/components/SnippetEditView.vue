@@ -1,41 +1,24 @@
 <template>
     <div class="box_wrapper">
         <div class="box">
-            <div class="box_header">
-                <div class="box_head">
-                    <!-- Hidden, for the same reason as on the create screen. -->
-                    <h1 class="fsnip_sr_only">{{ snippet ? snippet.meta.name : $t('Snippet details') }}</h1>
-                    <el-breadcrumb separator="/">
-                        <el-breadcrumb-item :to="{ name: 'dashboard' }">{{$t('Code Snippets')}}</el-breadcrumb-item>
-                        <el-breadcrumb-item>
-                            <span v-if="snippet">
-                                {{ snippet.meta.name }}
-                                <el-tag v-if="snippet.error" size="small" type="danger">
-                                    {{$t('PAUSED')}}
-                                </el-tag>
-                                <el-tag v-else :type="(snippet.meta.status == 'published') ? 'success' : 'warning'" size="small">{{snippet.meta.status}}</el-tag>
-                            </span>
-                            <span v-else>{{$t('Snippet details')}}</span>
-                        </el-breadcrumb-item>
-                    </el-breadcrumb>
-                </div>
-                <div v-loading="saving" v-if="snippet && canEdit" class="box_actions">
+            <snippet-heading :key="snippet ? snippet.file_name : ''" :meta="snippet ? snippet.meta : null"
+                             :error="snippet ? snippet.error : ''" :errors="errors" :saving="saving">
+                <div v-if="snippet && canEdit" v-loading="saving" class="box_actions">
+                    <el-button v-if="!snippet.error" :disabled="loading || saving" @click="toggleStatus()">
+                        {{ snippet.meta.status == 'published' ? $t('Deactivate') : $t('Activate') }}
+                    </el-button>
                     <el-button :title="$t('Cmd / Ctrl + S to save')" @click="saveCode()" :disabled="loading || saving" type="primary">
                         {{$t('Update Snippet')}}
                     </el-button>
-                    <el-button v-if="!snippet.error" @click="toggleStatus()">
-                        <span v-if="snippet.meta.status == 'published'">{{$t('Deactivate')}}</span>
-                        <span v-else>{{$t('Activate')}}</span>
-                    </el-button>
                 </div>
-            </div>
+            </snippet-heading>
             <div v-if="loading" class="box_body">
                 <el-skeleton :loading="loading" :rows="10"></el-skeleton>
             </div>
             <div v-else-if="!snippet" class="box_body">
                 <h2>{{$t('Sorry, this snippet could not be loaded.')}}</h2>
             </div>
-            <div v-else class="box_body">
+            <template v-else>
                 <div class="snippet_error_wrap" v-if="snippet.error">
                     <p>{{$t('__SNIPPET_FATAL_ERROR__')}}</p>
                     <p><strong>{{$t('Error Message:')}}</strong> {{snippet.error}}</p>
@@ -44,20 +27,22 @@
                     </el-button>
                 </div>
                 <snippet-form :errors="errors" :snippet="snippet"></snippet-form>
-            </div>
+            </template>
         </div>
     </div>
 </template>
 
 <script type="text/babel">
 import SnippetForm from './_SnippetForm.vue'
+import SnippetHeading from './_SnippetHeading.vue'
 import Errors from '../Bits/Errors.js'
 
 export default {
     name: 'SnippetEditView',
     props: ['snippet_name'],
     components: {
-        SnippetForm
+        SnippetForm,
+        SnippetHeading
     },
     data() {
         return {
@@ -115,13 +100,13 @@ export default {
                     }
                 });
         },
-        saveCode(reactivate = false) {
+        saveCode(reactivate = false, newStatus = null) {
             /*
              * The buttons that call this are not rendered on a read-only screen, but
              * Cmd/Ctrl+S is still bound and toggleStatus() still routes through here. One
              * guard at the single choke point beats remembering every entrance.
              */
-            if (!this.canEdit) {
+            if (!this.canEdit || !this.snippet) {
                 return;
             }
 
@@ -141,15 +126,20 @@ export default {
             // next one was in flight, so a fixed snippet still looked broken.
             this.errors.clear();
 
+            // Applied to the screen only once it is saved, so a failed save does not leave the
+            // heading saying Active over a snippet that is not running.
+            const status = newStatus || this.snippet.meta.status;
+
             this.saving = true;
             this.$ajax('post', 'fluent_snippet_update', {
                 // The file this code was loaded from, not the name in the address. Whatever
                 // the address says, a save can only ever write a snippet back to itself.
                 fluent_saving_snippet_name: this.snippet.file_name,
-                meta: JSON.stringify({...this.snippet.meta, code: this.snippet.code}),
+                meta: JSON.stringify({...this.snippet.meta, status: status, code: this.snippet.code}),
                 reactivate: reactivate
             })
                 .then(response => {
+                    this.snippet.meta.status = status;
                     this.$notify.success(this.$t('Snippet has been updated successfully'));
                     if(reactivate) {
                         this.fetchSnippet();
@@ -181,8 +171,7 @@ export default {
                 });
         },
         toggleStatus() {
-            this.snippet.meta.status = (this.snippet.meta.status == 'published') ? 'draft' : 'published';
-            this.saveCode();
+            this.saveCode(false, this.snippet.meta.status == 'published' ? 'draft' : 'published');
         },
         maybeKeyboardSave(e) {
             if ((window.navigator.platform.match("Mac") ? e.metaKey : e.ctrlKey) && e.keyCode == 83) {

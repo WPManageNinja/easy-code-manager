@@ -1,62 +1,40 @@
 <template>
-    <div v-if="condition" class="snip_condition_wrap">
-        <el-collapse v-model="activeName">
-            <el-collapse-item name="condition">
-                <template #title>
-                    <div class="snip_cond_title">
-                        <h2>{{ $t('Advanced Conditional Logic') }}</h2>
-                        <el-tooltip
-                            placement="top-start"
-                            class="box-item"
-                            effect="dark"
-                            :content="$t('Enable logic to add rules that limit where your snippet runs. Use multiple groups for different sets of rules.')"
-                        >
-                            <el-icon class="header-icon">
-                                <InfoFilled/>
-                            </el-icon>
-                        </el-tooltip>
-                    </div>
-                </template>
+    <section v-if="condition" class="fsnip_conditions" aria-labelledby="fsnip_conditions_heading">
+        <div class="fsnip_conditions_head">
+            <div>
+                <h2 id="fsnip_conditions_heading" class="fsnip_section_title">{{ $t('Conditional Logic') }}</h2>
+                <p id="fsnip_conditions_help">
+                    {{ isOn ? $t('The snippet runs when every rule in at least one group matches.') : $t('Turn this on to run the snippet only when your rules match.') }}
+                </p>
+            </div>
+            <el-switch v-model="condition.status"
+                       :aria-label="$t('Enable Conditional Logic')"
+                       aria-describedby="fsnip_conditions_help"
+                       active-value="yes" inactive-value="no"></el-switch>
+        </div>
 
-                <!--
-                    The words beside the toggle are loose text in the form item, not a
-                    label bound to the control, so the toggle was announced with no name at
-                    all. The name is the same sentence you can already see.
-                -->
-                <div class="snip_cond_toggle">
-                    <el-form-item>
-                        <el-switch v-model="condition.status"
-                                   :aria-label="$t('Enable Conditional Logic')"
-                                   active-value="yes" inactive-value="no"></el-switch>
-                        {{ $t('Enable Conditional Logic') }}
-                    </el-form-item>
-                </div>
-
-                <template v-if="condition.status == 'yes'">
-                    <filter-container :filter-options="options" :advanced_filters="condition.items"/>
-                </template>
-            </el-collapse-item>
-        </el-collapse>
-    </div>
+        <filter-container v-if="isOn" :filter-options="options" :advanced_filters="condition.items"/>
+    </section>
 </template>
 
 <script type="text/babel">
 import FilterContainer from '@/components/richFilters/FilterContainer.vue';
-import {InfoFilled} from '@element-plus/icons-vue'
-import {markRaw} from "vue";
 
 export default {
     name: 'AdvancedConditions',
     props: ['snippet'],
     components: {
-        FilterContainer,
-        InfoFilled: markRaw(InfoFilled)
+        FilterContainer
     },
     data() {
         return {
-            activeName: 'condition',
             options: [],
             condition: null
+        }
+    },
+    computed: {
+        isOn() {
+            return this.condition.status == 'yes';
         }
     },
     created() {

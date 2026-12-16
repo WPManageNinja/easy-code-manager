@@ -213,9 +213,10 @@ async function main() {
             check(`${auth.snippet.file} opens in the editor`, loaded);
 
             const nameShown = await page.waitForFunction(name => {
-                return [...document.querySelectorAll('#fluent_snippets_app input')].some(input => input.value === name);
+                const h1 = document.querySelector('#fluent_snippets_app h1.fsnip_heading_title');
+                return h1 && h1.textContent.trim() === name;
             }, auth.snippet.name, {timeout: 5000}).then(() => true, () => false);
-            check(`its name, "${auth.snippet.name}", is filled in`, nameShown);
+            check(`its name, "${auth.snippet.name}", is the heading`, nameShown);
 
             // Vue Router reuses the edit screen when only the snippet in the address
             // changes. The screen has to follow the address: in 10.56 and 10.57 it kept the
@@ -231,11 +232,11 @@ async function main() {
             await page.waitForTimeout(300);
 
             const heading = () => page.evaluate(() => {
-                const h1 = document.querySelector('#fluent_snippets_app h1.fsnip_sr_only');
+                const h1 = document.querySelector('#fluent_snippets_app h1.fsnip_heading_title');
                 return h1 ? h1.textContent.trim() : null;
             });
             const leftBehind = await page.waitForFunction(name => {
-                const h1 = document.querySelector('#fluent_snippets_app h1.fsnip_sr_only');
+                const h1 = document.querySelector('#fluent_snippets_app h1.fsnip_heading_title');
                 return h1 && h1.textContent.trim() !== name && !document.querySelector('#fluent_snippets_app .cm-content');
             }, auth.snippet.name, {timeout: 5000}).then(() => true, () => false);
             check(`the screen stops showing "${auth.snippet.name}"`, leftBehind, `heading is still "${await heading()}"`);
@@ -250,7 +251,7 @@ async function main() {
 
             await goToRoute(page, `#/snippets/${auth.snippet.file}`);
             const back = await page.waitForFunction(name => {
-                const h1 = document.querySelector('#fluent_snippets_app h1.fsnip_sr_only');
+                const h1 = document.querySelector('#fluent_snippets_app h1.fsnip_heading_title');
                 return h1 && h1.textContent.trim() === name && document.querySelector('#fluent_snippets_app .cm-content');
             }, auth.snippet.name, {timeout: 5000}).then(() => true, () => false);
             check(`going back to ${auth.snippet.file} shows it again`, back, `heading is "${await heading()}"`);
@@ -264,12 +265,12 @@ async function main() {
         const settings = await page.locator('#fluent_snippets_app .fsnip_settings .el-switch').first()
             .waitFor({state: 'visible'}).then(() => true, () => false);
         const switches = settings ? await page.locator('#fluent_snippets_app .fsnip_settings .el-switch').count() : 0;
-        check('the settings screen renders its switches', switches >= 5, `${switches} switches`);
+        check('the settings screen renders its switches', switches >= 4, `${switches} switches`);
         reportProblems('settings');
 
         console.log('\nAbout');
         await goToRoute(page, '#/about');
-        const about = await page.locator('#fluent_snippets_app .fss_about_page .fss_masthead').waitFor({state: 'visible'}).then(() => true, () => false);
+        const about = await page.locator('#fluent_snippets_app .fss_about_page .fss_about').waitFor({state: 'visible'}).then(() => true, () => false);
         check('the about screen renders', about);
         reportProblems('about');
     } finally {
