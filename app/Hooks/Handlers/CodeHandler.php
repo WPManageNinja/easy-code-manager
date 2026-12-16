@@ -191,7 +191,7 @@ class CodeHandler
             return $args;
         }
 
-        if (isset($_REQUEST['fluent_saving_snippet_name'])) {
+        if (CodeRunner::isSaveRequest()) {
             return $args;
         }
 
