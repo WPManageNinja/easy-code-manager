@@ -49,13 +49,15 @@ class SnippetsController
 
     public static function getSnippets(\WP_REST_Request $request)
     {
-        $snippetModel = new Snippet([
+        $args = [
             'search'     => sanitize_text_field($request->get_param('search')),
             'type'       => sanitize_text_field($request->get_param('type')),
             'tag'        => sanitize_text_field($request->get_param('tag')),
+            'status'     => sanitize_text_field($request->get_param('status')),
             'sort_by'    => sanitize_text_field($request->get_param('sort_by')),
             'sort_order' => strtolower(sanitize_text_field($request->get_param('sort_order'))),
-        ]);
+        ];
+        $snippetModel = new Snippet($args);
 
         $perPage = $request->get_param('per_page');
         $page = $request->get_param('page');
@@ -71,6 +73,8 @@ class SnippetsController
         $data = [
             'snippets'    => $snippetModel->getIndexedSnippets($perPage, $page),
             'type_counts' => $snippetModel->countByType(),
+            // Sent whatever the status filter is, so the list can say when it leaves one out.
+            'paused'      => (new Snippet(array_merge($args, ['status' => 'paused'])))->getIndexedSnippets(),
             'time'        => current_time('mysql')
         ];
 

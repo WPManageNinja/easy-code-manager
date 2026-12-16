@@ -130,18 +130,27 @@ export default {
             // heading saying Active over a snippet that is not running.
             const status = newStatus || this.snippet.meta.status;
 
+            // Another snippet can be on screen by the time the answer arrives.
+            const fileName = this.snippet.file_name;
+            const isOnScreen = () => this.snippet && this.snippet.file_name === fileName;
+
             this.saving = true;
             this.$ajax('post', 'fluent_snippet_update', {
                 // The file this code was loaded from, not the name in the address. Whatever
                 // the address says, a save can only ever write a snippet back to itself.
-                fluent_saving_snippet_name: this.snippet.file_name,
+                fluent_saving_snippet_name: fileName,
                 meta: JSON.stringify({...this.snippet.meta, status: status, code: this.snippet.code}),
                 reactivate: reactivate
             })
                 .then(response => {
-                    this.snippet.meta.status = status;
                     this.$notify.success(this.$t('Snippet has been updated successfully'));
-                    if(reactivate) {
+
+                    if (!isOnScreen()) {
+                        return;
+                    }
+
+                    this.snippet.meta.status = status;
+                    if (reactivate) {
                         this.fetchSnippet();
                     }
                 })
@@ -153,7 +162,7 @@ export default {
                         return;
                     }
 
-                    if (errors && errors.data) {
+                    if (errors && errors.data && isOnScreen()) {
                         this.errors.record(errors.data);
                     }
 

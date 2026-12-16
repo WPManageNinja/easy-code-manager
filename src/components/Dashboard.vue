@@ -294,6 +294,7 @@ export default {
     data() {
         return {
             rawSnippets: [],
+            pausedSnippets: [],
             SearchIcon: markRaw(Search),
             paginate: {
                 page: 1,
@@ -348,6 +349,8 @@ export default {
             this.selectedStatus = status;
             this.$storeLocalData('snippet_status', status);
             this.Storage.remove('hide_inactive');
+            this.paginate.page = 1;
+            this.getSnippets();
         },
         resetFilters() {
             this.search = '';
@@ -384,16 +387,25 @@ export default {
                 });
         },
         getSnippets() {
+            // The filters can change again while this is in flight; only the last request counts.
+            const request = this.lastRequest = Symbol('snippets');
+
             this.loading = true;
             return this.$get('snippets', {
                 per_page: this.paginate.per_page,
                 page: this.paginate.page,
                 type: this.selectedLang,
+                status: this.selectedStatus,
                 sort_by: this.sorting.sortBy,
                 sort_order: this.sorting.sortType
             })
                 .then(response => {
+                    if (request !== this.lastRequest) {
+                        return;
+                    }
+
                     this.rawSnippets = response.snippets.data || [];
+                    this.pausedSnippets = response.paused || [];
                     this.paginate.total = response.snippets.total || 0;
 
                     this.typeCounts = response.type_counts || null;
@@ -411,6 +423,10 @@ export default {
                     this.$handleError(errors);
                 })
                 .finally(() => {
+                    if (request !== this.lastRequest) {
+                        return;
+                    }
+
                     this.loading = false;
                     this.loadingFirst = false;
                 });
@@ -434,6 +450,22 @@ export default {
             }
 
             return condition.items.reduce((total, group) => total + (Array.isArray(group) ? group.length : 0), 0);
+        },
+        filterByTagAndSearch(snippets) {
+            if (this.selectedTag) {
+                snippets = snippets.filter(snippet => this.tagList(snippet).includes(this.selectedTag));
+            }
+
+            if (!this.search) {
+                return snippets;
+            }
+
+            const found = new Set(new Fuse(snippets, {
+                keys: ['name', 'description', 'tags']
+            }).search(this.search).map(match => match.item));
+
+            // Fuse ranks by how well a snippet matches; the list stays in the order chosen in Sort By.
+            return snippets.filter(snippet => found.has(snippet));
         },
         hasStatus(snippet, status) {
             if (snippet.error) {
@@ -551,40 +583,19 @@ export default {
                 return 0;
             }
 
-            return this.rawSnippets.filter(snippet => snippet.error).length;
+            return this.filterByTagAndSearch(this.pausedSnippets).length;
         },
         is_empty() {
-            // search, tag and status are client side filters over rawSnippets,
-            // so they must not be taken into account here. Otherwise the onboarding
-            // screen gets skipped on a fresh install when one of them is active.
-            // paginate.total covers every page, so landing on an emptied out page
-            // does not get mistaken for a fresh install either.
-            return !this.paginate.total && this.selectedLang == 'all';
+            // type_counts covers every snippet whatever the filters are, so a filter that
+            // matches nothing is not mistaken for a fresh install.
+            return !Object.values(this.typeCounts || {}).some(count => count);
         },
         snippets() {
-            let snippets = this.rawSnippets;
-
-            if (this.selectedTag) {
-                snippets = snippets.filter(snippet => this.tagList(snippet).includes(this.selectedTag));
-            }
-
-            if (this.selectedStatus) {
-                snippets = snippets.filter(snippet => this.hasStatus(snippet, this.selectedStatus));
-            }
-
-            if (!this.search) {
-                return snippets;
-            }
-
-            const fuse = new Fuse(snippets, {
-                keys: ['name', 'description', 'tags']
-            });
-
-            snippets = fuse.search(this.search);
-
-            return snippets.map((snippet) => {
-                return snippet.item;
-            });
+            // The server has already applied the status. Checked again here, so a snippet
+            // switched on or off from the list leaves a filter it no longer matches.
+            return this.filterByTagAndSearch(this.selectedStatus
+                ? this.rawSnippets.filter(snippet => this.hasStatus(snippet, this.selectedStatus))
+                : this.rawSnippets);
         }
     },
     created() {

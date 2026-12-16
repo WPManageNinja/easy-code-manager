@@ -100,8 +100,8 @@ export default {
                     body: this.$t('Each one is saved in wp-content/fluent-snippet-storage and loaded from there.')
                 },
                 {
-                    title: this.$t('A fatal cannot lock you out.'),
-                    body: this.$t('The snippet is switched off, and you see which line failed and why.')
+                    title: this.$t('You can recover from a fatal error.'),
+                    body: this.$t('By default, the failing snippet is switched off and you see why. Safe Mode switches every snippet off at once.')
                 },
                 {
                     title: this.$t('It keeps running without the plugin.'),

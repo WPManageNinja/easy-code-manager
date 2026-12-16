@@ -109,10 +109,14 @@ class Snippet
                 $snippets = $config['published'];
             } else if ($this->args['status'] == 'draft') {
                 $snippets = $config['draft'];
+            } else if ($this->args['status'] == 'active') {
+                $snippets = array_diff_key(Arr::get($config, 'published', []), Arr::get($config, 'error_files', []));
+            } else if ($this->args['status'] == 'inactive') {
+                $snippets = array_diff_key(Arr::get($config, 'draft', []), Arr::get($config, 'error_files', []));
             } else if ($this->args['status'] == 'paused') {
                 $snippets = array_merge($config['published'], $config['draft']);
                 $errorFiles = Arr::get($config, 'error_files', []);
-                $snippets = Arr::only($snippets, array_keys($errorFiles));
+                $snippets = array_intersect_key($snippets, $errorFiles);
             } else {
                 $snippets = array_merge($config['published'], $config['draft']);
             }
