@@ -101,7 +101,7 @@ export default {
                 },
                 {
                     title: this.$t('You can recover from a fatal error.'),
-                    body: this.$t('By default, the failing snippet is switched off and you see why. Safe Mode switches every snippet off at once.')
+                    body: this.$t('The failing snippet is switched off, unless you turned that off in Settings. Safe Mode switches every snippet off at once.')
                 },
                 {
                     title: this.$t('It keeps running without the plugin.'),

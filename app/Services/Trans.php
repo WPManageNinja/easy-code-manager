@@ -40,7 +40,6 @@ class Trans
             'Breadcrumb' => __('Breadcrumb', 'easy-code-manager'),
             /* translators: %s: names of the open source libraries the plugin uses */
             'Built with %s.' => __('Built with %s.', 'easy-code-manager'),
-            'By default, the failing snippet is switched off and you see why. Safe Mode switches every snippet off at once.' => __('By default, the failing snippet is switched off and you see why. Safe Mode switches every snippet off at once.', 'easy-code-manager'),
             'CSS code editor' => __('CSS code editor', 'easy-code-manager'),
             'Cancel' => __('Cancel', 'easy-code-manager'),
             'Cmd / Ctrl + S to save' => __('Cmd / Ctrl + S to save', 'easy-code-manager'),
@@ -245,6 +244,7 @@ class Trans
             'The High-Performance Code Snippets Plugin for WordPress' => __('The High-Performance Code Snippets Plugin for WordPress', 'easy-code-manager'),
             'The browser loads this code from its own file instead of from the page.' => __('The browser loads this code from its own file instead of from the page.', 'easy-code-manager'),
             'The code should not start with <?php' => __('The code should not start with <?php', 'easy-code-manager'),
+            'The failing snippet is switched off, unless you turned that off in Settings. Safe Mode switches every snippet off at once.' => __('The failing snippet is switched off, unless you turned that off in Settings. Safe Mode switches every snippet off at once.', 'easy-code-manager'),
             'The name field is required.' => __('The name field is required.', 'easy-code-manager'),
             'The request never reached your site' => __('The request never reached your site', 'easy-code-manager'),
             'The secure Safe Mode URL has been copied to your clipboard.' => __('The secure Safe Mode URL has been copied to your clipboard.', 'easy-code-manager'),

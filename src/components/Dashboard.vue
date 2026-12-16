@@ -84,7 +84,7 @@
                         </el-select>
                         <el-select class="snip_ac_item" :aria-label="$t('Filter by tag')"
                                    clearable :placeholder="$t('All tags')"
-                                   filterable v-model="selectedTag">
+                                   filterable v-model="selectedTag" @change="changeTag">
                             <el-option v-for="tag in tags" :key="tag" :label="tag" :value="tag"></el-option>
                         </el-select>
                         <el-select class="snip_ac_item fsnip_sort_select" :aria-label="$t('Sort By')"
@@ -105,7 +105,7 @@
                         A paused snippet is one that broke, so a filter that leaves it out
                         says so instead of hiding it quietly.
                     -->
-                    <p v-if="snippets.length && hiddenPausedCount" class="fsnip_hidden_note" role="status">
+                    <p v-if="hiddenPausedCount" class="fsnip_hidden_note" role="status">
                         <!-- translators: %s: number of snippets -->
                         {{ $_n('%s paused snippet is hidden by the status filter.', '%s paused snippets are hidden by the status filter.', hiddenPausedCount) }}
                         <button type="button" class="fsnip_text_button" @click="changeStatus('paused')">{{ $t('Show paused') }}</button>
@@ -352,6 +352,10 @@ export default {
             this.paginate.page = 1;
             this.getSnippets();
         },
+        changeTag() {
+            this.paginate.page = 1;
+            this.getSnippets();
+        },
         resetFilters() {
             this.search = '';
             this.selectedTag = '';
@@ -396,6 +400,7 @@ export default {
                 page: this.paginate.page,
                 type: this.selectedLang,
                 status: this.selectedStatus,
+                tag: this.selectedTag || '',
                 sort_by: this.sorting.sortBy,
                 sort_order: this.sorting.sortType
             })
@@ -404,9 +409,12 @@ export default {
                         return;
                     }
 
-                    this.rawSnippets = response.snippets.data || [];
                     this.pausedSnippets = response.paused || [];
-                    this.paginate.total = response.snippets.total || 0;
+
+                    // The paused ones arrive whole, so that list needs no pages.
+                    const showsPaused = this.selectedStatus == 'paused';
+                    this.rawSnippets = showsPaused ? this.pausedSnippets : response.snippets.data || [];
+                    this.paginate.total = showsPaused ? 0 : response.snippets.total || 0;
 
                     this.typeCounts = response.type_counts || null;
 
@@ -591,8 +599,9 @@ export default {
             return !Object.values(this.typeCounts || {}).some(count => count);
         },
         snippets() {
-            // The server has already applied the status. Checked again here, so a snippet
-            // switched on or off from the list leaves a filter it no longer matches.
+            // The server has already applied the status and the tag. The status is checked
+            // again here, so a snippet switched on or off from the list leaves a filter it
+            // no longer matches.
             return this.filterByTagAndSearch(this.selectedStatus
                 ? this.rawSnippets.filter(snippet => this.hasStatus(snippet, this.selectedStatus))
                 : this.rawSnippets);
