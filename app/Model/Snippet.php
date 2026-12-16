@@ -154,13 +154,12 @@ class Snippet
             });
         }
 
-        if ($tag = Arr::get($this->args, 'tag')) {
+        $tag = (string)Arr::get($this->args, 'tag', '');
+
+        if ($tag !== '') {
             $snippets = array_filter($snippets, function ($snippet) use ($tag) {
-                if (!$snippet['tags']) {
-                    return false;
-                }
-                $tags = array_map('trim', explode(',', $snippet['tags']));
-                return in_array($tag, $tags);
+                $tags = array_map('trim', explode(',', (string)$snippet['tags']));
+                return in_array($tag, $tags, true);
             });
         }
 
