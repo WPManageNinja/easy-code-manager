@@ -3,7 +3,8 @@
  * Pins Advanced Conditions on [fluent_snippet] shortcodes.
  *
  * The shortcode handler read `condition` while the model returns it under `meta`, so
- * conditions on shortcode snippets had no effect.
+ * conditions on shortcode snippets had no effect. A rule that does not match prints
+ * nothing, for administrators too: it is not an error.
  *
  *     php tests/shortcode-conditions.php
  *
@@ -31,11 +32,16 @@ define('FLUENT_SNIPPETS_PLUGIN_VERSION', '10.58');
 // Roles of whoever is viewing the page; null is a logged-out visitor.
 $viewer = null;
 
+// The FluentCRM contact of whoever is viewing the page.
+$contact = null;
+define('FLUENTCRM', true);
+
 function untrailingslashit($string) { return rtrim($string, '/\\'); }
 function wp_parse_args($args, $defaults = []) { return array_merge($defaults, (array)$args); }
 function wp_mkdir_p($dir) { return is_dir($dir) || mkdir($dir, 0777, true); }
 function apply_filters($tag, $value) { return $value; }
 function add_action() {}
+function current_time($type) { return $type === 'timestamp' ? time() : date('Y-m-d H:i:s'); }
 function add_filter() {}
 function add_shortcode() {}
 function is_wp_error($thing) { return $thing instanceof \WP_Error; }
@@ -46,6 +52,7 @@ function __($text, $domain = '') { return $text; }
 function is_user_logged_in() { return $GLOBALS['viewer'] !== null; }
 function get_current_user_id() { return $GLOBALS['viewer'] === null ? 0 : 5; }
 function get_user_by($field, $id) { return (object)['roles' => $GLOBALS['viewer']]; }
+function fluentcrm_get_current_contact() { return $GLOBALS['contact']; }
 function current_user_can($cap) { return in_array('administrator', (array)$GLOBALS['viewer'], true); }
 
 class WP_Error
@@ -98,6 +105,18 @@ writeShortcodeSnippet('2-members.php', $rule('authenticated', '=', 'yes'));
 writeShortcodeSnippet('3-admins.php', $rule('role', 'in', ['administrator']));
 writeShortcodeSnippet('4-switched-off.php', $rule('authenticated', '=', 'yes', 'no'));
 
+writeShortcodeSnippet('5-visitors.php', $rule('authenticated', '=', 'no'));
+$crm = function ($value) {
+    return ['status' => 'yes', 'run_if' => 'assertive', 'items' => [[['source' => ['fluentcrm', 'exists'], 'operator' => '=', 'value' => $value]]]];
+};
+writeShortcodeSnippet('6-contacts.php', $crm('yes'));
+writeShortcodeSnippet('7-not-contacts.php', $crm('no'));
+$dates = function ($from, $to) {
+    return ['status' => 'yes', 'run_if' => 'assertive', 'items' => [[['source' => ['date', 'date_range'], 'operator' => 'date_within', 'value' => [date('Y-m-d H:i', strtotime($from)), date('Y-m-d H:i', strtotime($to))]]]]];
+};
+writeShortcodeSnippet('8-this-month.php', $dates('-20 days', '+20 days'));
+writeShortcodeSnippet('9-last-month.php', $dates('-40 days', '-20 days'));
+
 $admin = ['administrator'];
 $subscriber = ['subscriber'];
 
@@ -109,7 +128,17 @@ foreach ([
     ['administrators only, subscriber', '3-admins.php', $subscriber, false],
     ['administrators only, administrator', '3-admins.php', $admin, true],
     ['conditions switched off, visitor', '4-switched-off.php', null, true],
-] as [$label, $fileName, $viewer_, $expectRun]) {
+    ['logged-out only, visitor', '5-visitors.php', null, true],
+    ['logged-out only, administrator', '5-visitors.php', $admin, false],
+    ['CRM contacts only, contact', '6-contacts.php', null, true, (object)['id' => 1]],
+    ['CRM contacts only, not a contact', '6-contacts.php', null, false],
+    ['not CRM contacts, contact', '7-not-contacts.php', null, false, (object)['id' => 1]],
+    ['not CRM contacts, not a contact', '7-not-contacts.php', null, true],
+    ['date range around today', '8-this-month.php', null, true],
+    ['date range in the past', '9-last-month.php', null, false],
+] as $case) {
+    [$label, $fileName, $viewer_, $expectRun] = $case;
+    $contact = $case[4] ?? null;
     $output = render($fileName, $viewer_);
     $shown = $GLOBALS['ran'] === 1 && strpos($output, 'MEMBERS ONLY') !== false;
     $silent = $GLOBALS['ran'] === 0 && $output === '';

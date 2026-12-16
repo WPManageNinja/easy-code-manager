@@ -80,7 +80,8 @@ class FluentSnippetCondition
         }
 
         if ($key == 'exists') {
-            return !!fluentcrm_get_current_contact();
+            $isContact = !!fluentcrm_get_current_contact();
+            return $value === 'no' ? !$isContact : $isContact;
         }
 
         if ($key == 'tags_ids') {

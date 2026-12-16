@@ -116,7 +116,7 @@ class CodeHandler
         // check condition
         $conditionalClass = new FluentSnippetCondition();
         if (!$conditionalClass->evaluate(Arr::get($snippet, 'meta.condition', []))) {
-            return $this->shortCodeError(__('Snippet condition is not valid', 'easy-code-manager'));
+            return '';
         }
         
         ob_start();
