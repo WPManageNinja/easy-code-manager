@@ -226,6 +226,11 @@ class CodeHandler
             return $args;
         }
 
+        // Configs written before the setting existed have no value, and it ships on.
+        if (Arr::get($config, 'meta.auto_disable', 'yes') === 'no') {
+            return $args;
+        }
+
         // Only ever quarantine something the index actually knows about. Matters for the
         // tracked path, where the name comes from runtime state rather than from the file
         // that faulted.

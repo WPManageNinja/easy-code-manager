@@ -113,6 +113,14 @@ if (isset($argv[1]) && ($argv[1] === '--scenario' || $argv[1] === '--build-index
             some_wordpress_function();
             break;
 
+        case 'fatal-setting-off':
+            $config = \FluentSnippets\App\Helpers\Helper::getIndexedConfig();
+            $config['meta']['auto_disable'] = 'no';
+            \FluentSnippets\App\Helpers\Helper::saveIndexedConfig($config);
+            \FluentSnippets\App\Services\CodeRunner::pushRunningSnippet('hello-world.php');
+            some_wordpress_function();
+            break;
+
         case 'fatal-save-parameter-visitor':
         case 'fatal-save-parameter-author':
             $GLOBALS['fs_can_author'] = $argv[2] === 'fatal-save-parameter-author';
@@ -317,6 +325,10 @@ check('nothing was quarantined', empty($errors), 'got: ' . implode(', ', array_k
 
 echo "\nA fatal with no snippet running\n";
 $errors = runScenario('fatal-untracked');
+check('nothing was quarantined', empty($errors), 'got: ' . implode(', ', array_keys($errors)));
+
+echo "\n\"Deactivate a snippet that causes a fatal error\" switched off\n";
+$errors = runScenario('fatal-setting-off');
 check('nothing was quarantined', empty($errors), 'got: ' . implode(', ', array_keys($errors)));
 
 echo "\nA tracked name the index does not know\n";
