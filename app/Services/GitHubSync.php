@@ -322,7 +322,7 @@ class GitHubSync
         }
 
         $cleanLine = function ($v) {
-            return trim(str_replace(["\r", "\n"], ' ', (string) $v));
+            return trim((string) Helper::sanitizeMetaValue((string) $v));
         };
 
         $now = current_time('mysql');
@@ -591,6 +591,12 @@ class GitHubSync
             $targetPath = $storageDir . DIRECTORY_SEPARATOR . $localName;
             $existing = file_exists($targetPath) ? (string) file_get_contents($targetPath) : '';
             $finalCode = self::buildFluentFile($rawCode, $path, $existing);
+
+            $validation = Helper::validateCode('PHP', $finalCode);
+            if (is_wp_error($validation)) {
+                $errors[] = $path . ': ' . $validation->get_error_message();
+                continue;
+            }
 
             $written = Helper::atomicPut($targetPath, $finalCode);
             if (false === $written) {
