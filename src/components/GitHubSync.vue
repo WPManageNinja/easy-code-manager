@@ -332,6 +332,14 @@ export default {
             this.excludedSelection = this.availableFolders.filter(f => f.excluded).map(f => f.name);
             this.groups = Array.isArray(data.groups) ? data.groups : [];
 
+            const visiblePaths = new Set();
+            this.groups.forEach(group => {
+                group.items.forEach(item => {
+                    visiblePaths.add(item.path);
+                });
+            });
+            this.selectedPaths = this.selectedPaths.filter(path => visiblePaths.has(path));
+
             if (!this.connected) {
                 this.showSettings = true;
             }

@@ -121,29 +121,53 @@ class GitHubSync
         return $data;
     }
 
-    public static function isPathExcluded($path, $excludedFolders)
+    public static function relativeToRoot($remotePath, $folders = [])
+    {
+        $normalized = ltrim(str_replace('\\', '/', (string) $remotePath), '/');
+        foreach ($folders as $folder) {
+            $prefix = trim(str_replace('\\', '/', (string) $folder), '/') . '/';
+            if ($prefix !== '/' && strpos($normalized, $prefix) === 0) {
+                return substr($normalized, strlen($prefix));
+            }
+        }
+        return $normalized;
+    }
+
+    public static function isPathExcluded($relativePath, $excludedFolders)
     {
         if (empty($excludedFolders)) {
             return false;
         }
 
-        $dir = strpos($path, '/') !== false ? dirname($path) : '';
-        if ($dir === '') {
+        $relativePath = ltrim(str_replace('\\', '/', (string) $relativePath), '/');
+        $dir = strpos($relativePath, '/') !== false ? dirname($relativePath) : '';
+
+        $normalizedExclusions = [];
+        foreach ($excludedFolders as $ex) {
+            $exClean = trim(str_replace('\\', '/', (string) $ex), '/');
+            if ($exClean === '') {
+                continue;
+            }
+            $parts = array_map('sanitize_title', explode('/', $exClean));
+            $normalizedExclusions[] = implode('/', $parts);
+        }
+
+        if (empty($normalizedExclusions)) {
             return false;
         }
 
-        $dirLower = strtolower(trim($dir, '/'));
-        $segments = explode('/', $dirLower);
+        if ($dir === '' || $dir === '.') {
+            return in_array('shared', $normalizedExclusions, true);
+        }
 
-        foreach ($excludedFolders as $ex) {
-            $exLower = strtolower(trim($ex, '/'));
-            if ($exLower === '') {
-                continue;
-            }
-            if ($dirLower === $exLower || strpos($dirLower, $exLower . '/') === 0) {
+        $dirSegments = array_map('sanitize_title', explode('/', trim($dir, '/')));
+        $dirSlugPath = implode('/', $dirSegments);
+
+        foreach ($normalizedExclusions as $exSlug) {
+            if ($dirSlugPath === $exSlug || strpos($dirSlugPath, $exSlug . '/') === 0) {
                 return true;
             }
-            if (strpos($exLower, '/') === false && in_array($exLower, $segments, true)) {
+            if (strpos($exSlug, '/') === false && in_array($exSlug, $dirSegments, true)) {
                 return true;
             }
         }
@@ -151,22 +175,42 @@ class GitHubSync
         return false;
     }
 
-    public static function pathToGroup($remotePath)
+    public static function pathToGroup($relativePath)
     {
-        if (strpos($remotePath, '/') === false) {
+        $relativePath = ltrim(str_replace('\\', '/', (string) $relativePath), '/');
+        if (strpos($relativePath, '/') === false) {
             return 'shared';
         }
-        return sanitize_title(basename(dirname($remotePath)));
+        $dir = dirname($relativePath);
+        if ($dir === '' || $dir === '.') {
+            return 'shared';
+        }
+        $slug = sanitize_title(basename($dir));
+        return $slug !== '' ? $slug : 'shared';
     }
 
     public static function pathToLocalFilename($remotePath)
     {
-        $base = basename($remotePath, '.php');
+        $normalized = ltrim(str_replace('\\', '/', (string) $remotePath), '/');
+        $base = basename($normalized, '.php');
         $slug = sanitize_title($base);
         if ($slug === '') {
-            $slug = substr(md5($remotePath), 0, 10);
+            $slug = 'snippet';
         }
-        return self::FILE_PREFIX . $slug . '.php';
+        $hash = substr(sha1($normalized), 0, 8);
+        return self::FILE_PREFIX . $slug . '-' . $hash . '.php';
+    }
+
+    private static function resolveLocalFilename($remotePath, $info, $state, $storageDir)
+    {
+        if (isset($state[$remotePath]['local_file']) && $state[$remotePath]['local_file'] !== '') {
+            $tracked = sanitize_file_name($state[$remotePath]['local_file']);
+            if (strpos($tracked, self::FILE_PREFIX) === 0) {
+                return $tracked;
+            }
+        }
+
+        return sanitize_file_name($info['local_file']);
     }
 
     public static function fetchRemoteFiles($force = false)
@@ -213,32 +257,34 @@ class GitHubSync
                 continue;
             }
 
+            $matchedRoot = '';
             if (!empty($folders)) {
-                $matched = false;
                 foreach ($folders as $folder) {
                     if (strpos($path, $folder . '/') === 0) {
-                        $matched = true;
+                        $matchedRoot = $folder;
                         break;
                     }
                 }
-                if (!$matched) {
+                if ($matchedRoot === '') {
                     continue;
                 }
             }
 
-            $group = self::pathToGroup($path);
+            $relativePath = $matchedRoot !== '' ? substr($path, strlen($matchedRoot) + 1) : $path;
+            $group = self::pathToGroup($relativePath);
             if (!isset($allGroups[$group])) {
                 $allGroups[$group] = 0;
             }
             $allGroups[$group]++;
 
             $files[$path] = [
-                'path'       => $path,
-                'sha'        => isset($item['sha']) ? (string) $item['sha'] : '',
-                'size'       => isset($item['size']) ? (int) $item['size'] : 0,
-                'local_file' => self::pathToLocalFilename($path),
-                'group'      => $group,
-                'label'      => ucwords(str_replace(['-', '_'], ' ', basename($path, '.php'))),
+                'path'          => $path,
+                'relative_path' => $relativePath,
+                'sha'           => isset($item['sha']) ? (string) $item['sha'] : '',
+                'size'          => isset($item['size']) ? (int) $item['size'] : 0,
+                'local_file'    => self::pathToLocalFilename($path),
+                'group'         => $group,
+                'label'         => ucwords(str_replace(['-', '_'], ' ', basename($path, '.php'))),
             ];
         }
 
@@ -293,7 +339,40 @@ class GitHubSync
         return ltrim($code, "\r\n");
     }
 
-    public static function buildFluentFile($remoteCode, $remotePath, $existingLocalContent = '')
+    private static function bodyStartsWithNamespaceOrDeclare($body)
+    {
+        $trimmed = ltrim($body);
+        while (strpos($trimmed, '//') === 0 || strpos($trimmed, '#') === 0 || strpos($trimmed, '/*') === 0) {
+            if (strpos($trimmed, '/*') === 0) {
+                $end = strpos($trimmed, '*/');
+                if ($end === false) {
+                    return false;
+                }
+                $trimmed = ltrim(substr($trimmed, $end + 2));
+            } else {
+                $nl = strpos($trimmed, "\n");
+                if ($nl === false) {
+                    return false;
+                }
+                $trimmed = ltrim(substr($trimmed, $nl + 1));
+            }
+        }
+
+        return (bool) preg_match('/^(namespace|declare)\b/i', $trimmed);
+    }
+
+    public static function validatePhpSyntax($code)
+    {
+        try {
+            token_get_all($code, TOKEN_PARSE);
+            return true;
+        } catch (\ParseError $e) {
+            /* translators: %s: PHP parse error message */
+            return new \WP_Error('github_sync_php_syntax', sprintf(__('PHP syntax error: %s', 'easy-code-manager'), $e->getMessage()));
+        }
+    }
+
+    public static function buildFluentFile($remoteCode, $remotePath, $existingLocalContent = '', $relativePath = '')
     {
         $existingMeta = $existingLocalContent !== '' ? self::parseFluentHeader($existingLocalContent) : [];
         $remoteMeta = self::parseFluentHeader($remoteCode);
@@ -301,7 +380,7 @@ class GitHubSync
         $fallbackName = ucwords(str_replace(['-', '_'], ' ', basename($remotePath, '.php')));
         $title = self::extractDocField($remoteCode, ['Title', 'Plugin Name']);
         $desc = self::extractDocField($remoteCode, ['Description', 'Usage']);
-        $groupDefault = self::pathToGroup($remotePath);
+        $groupDefault = self::pathToGroup($relativePath !== '' ? $relativePath : $remotePath);
         $runAtDefault = (stripos($remoteCode, 'Admin Only') !== false) ? 'backend' : 'all';
 
         $name = !empty($remoteMeta['name']) ? $remoteMeta['name'] : ($title !== '' ? $title : $fallbackName);
@@ -310,16 +389,19 @@ class GitHubSync
         $runAt = !empty($existingMeta['run_at']) ? $existingMeta['run_at'] : (!empty($remoteMeta['run_at']) ? $remoteMeta['run_at'] : $runAtDefault);
         $priority = !empty($existingMeta['priority']) ? $existingMeta['priority'] : (!empty($remoteMeta['priority']) ? $remoteMeta['priority'] : '10');
         $status = !empty($existingMeta['status']) ? $existingMeta['status'] : 'draft';
-        $group = !empty($existingMeta['group']) ? $existingMeta['group'] : (!empty($remoteMeta['group']) ? $remoteMeta['group'] : $groupDefault);
-        $tags = isset($existingMeta['tags']) ? $existingMeta['tags'] : (isset($remoteMeta['tags']) ? $remoteMeta['tags'] : 'github-sync');
+        $group = array_key_exists('group', $existingMeta)
+            ? $existingMeta['group']
+            : (array_key_exists('group', $remoteMeta) ? $remoteMeta['group'] : $groupDefault);
+        $tags = array_key_exists('tags', $existingMeta)
+            ? $existingMeta['tags']
+            : (array_key_exists('tags', $remoteMeta) ? $remoteMeta['tags'] : 'github-sync');
         $condition = !empty($existingMeta['condition']) ? $existingMeta['condition'] : (!empty($remoteMeta['condition']) ? $remoteMeta['condition'] : '{"status":"no","run_if":"assertive","items":[[]]}');
 
         $body = $remoteCode;
         if (preg_match('#^<\?php\s*//\s*<Internal Doc Start>.*?//\s*<Internal Doc End>\s*\?>\s*#is', $body)) {
             $body = preg_replace('#^<\?php\s*//\s*<Internal Doc Start>.*?//\s*<Internal Doc End>\s*\?>\s*#is', '', $body);
-        } else {
-            $body = self::stripLeadingPhpTag($body);
         }
+        $body = self::stripLeadingPhpTag($body);
 
         $cleanLine = function ($v) {
             return trim((string) Helper::sanitizeMetaValue((string) $v));
@@ -352,7 +434,7 @@ class GitHubSync
         $header .= "// <Internal Doc End> ?>\n";
         $header .= "<?php\n";
 
-        if (stripos($body, 'ABSPATH') === false) {
+        if (stripos($body, 'ABSPATH') === false && !self::bodyStartsWithNamespaceOrDeclare($body)) {
             $header .= "if ( ! defined( 'ABSPATH' ) ) { exit; }\n\n";
         }
 
@@ -366,8 +448,9 @@ class GitHubSync
         $state = is_array($state) ? $state : [];
         $storageDir = Helper::getStorageDir();
         $storageOk = is_dir($storageDir) && is_writable($storageDir);
+        $folders = self::parseFolders($settings['folders']);
         $excludedList = self::parseFolders($settings['exclude_folders']);
-        $excludedMap = array_flip(array_map('strtolower', $excludedList));
+        $excludedMap = array_flip(array_map('sanitize_title', $excludedList));
         $hasRepo = self::sanitizeRepo($settings['repo']) !== '';
 
         $remoteFiles = $hasRepo ? self::fetchRemoteFiles($forceRefresh) : new \WP_Error('github_sync_unconfigured', '');
@@ -384,13 +467,16 @@ class GitHubSync
 
         if ($connected) {
             foreach ($remoteFiles as $path => $info) {
-                if (self::isPathExcluded($path, $excludedList)) {
+                $relativePath = isset($info['relative_path']) ? $info['relative_path'] : self::relativeToRoot($path, $folders);
+                if (self::isPathExcluded($relativePath, $excludedList)) {
                     continue;
                 }
 
-                $localPath = $storageDir . DIRECTORY_SEPARATOR . $info['local_file'];
+                $localFile = self::resolveLocalFilename($path, $info, $state, $storageDir);
+                $localPath = $storageDir . DIRECTORY_SEPARATOR . $localFile;
                 $localExists = file_exists($localPath);
                 $savedSha = isset($state[$path]['sha']) ? (string) $state[$path]['sha'] : '';
+                $savedLocalHash = isset($state[$path]['local_hash']) ? (string) $state[$path]['local_hash'] : '';
                 $syncedAt = isset($state[$path]['synced_at']) ? (string) $state[$path]['synced_at'] : '';
                 $localName = $info['label'];
                 $localStatus = 'none';
@@ -403,10 +489,16 @@ class GitHubSync
                     $localStatus = !empty($localMeta['status']) ? $localMeta['status'] : 'draft';
                 }
 
+                $localChanged = false;
+                if ($localExists && $savedLocalHash !== '') {
+                    $currentLocalHash = @sha1_file($localPath);
+                    $localChanged = ($currentLocalHash !== false && $currentLocalHash !== $savedLocalHash);
+                }
+
                 if (!$localExists) {
                     $syncStatus = 'new';
                     $countNew++;
-                } elseif ($savedSha !== '' && $savedSha === $info['sha']) {
+                } elseif ($savedSha !== '' && $savedSha === $info['sha'] && !$localChanged) {
                     $syncStatus = 'ok';
                     $countUpToDate++;
                 } else {
@@ -427,7 +519,7 @@ class GitHubSync
                     'sha'          => $info['sha'],
                     'size'         => $info['size'],
                     'file_name'    => basename($path),
-                    'local_file'   => $info['local_file'],
+                    'local_file'   => $localFile,
                     'group'        => $group,
                     'display_name' => $localName,
                     'local_status' => $localStatus,
@@ -440,9 +532,10 @@ class GitHubSync
 
         $folderVisibility = $remoteGroups;
         foreach ($excludedList as $savedEx) {
+            $savedSlug = sanitize_title($savedEx);
             $found = false;
             foreach ($folderVisibility as $gName => $gCount) {
-                if (strtolower($gName) === strtolower($savedEx)) {
+                if (sanitize_title($gName) === $savedSlug) {
                     $found = true;
                     break;
                 }
@@ -458,7 +551,7 @@ class GitHubSync
             $availableFolders[] = [
                 'name'     => $gName,
                 'count'    => $gCount,
-                'excluded' => isset($excludedMap[strtolower($gName)]),
+                'excluded' => isset($excludedMap[sanitize_title($gName)]),
             ];
         }
 
@@ -559,6 +652,7 @@ class GitHubSync
         $repo = self::sanitizeRepo($settings['repo']);
         $branch = $settings['branch'] !== '' ? $settings['branch'] : 'main';
         $token = self::getEffectiveToken($settings);
+        $folders = self::parseFolders($settings['folders']);
         $state = get_option(self::OPTION_STATE, []);
         if (!is_array($state)) {
             $state = [];
@@ -574,9 +668,26 @@ class GitHubSync
             }
 
             $info = $files[$path];
-            $localName = sanitize_file_name($info['local_file']);
+            $relativePath = isset($info['relative_path']) ? $info['relative_path'] : self::relativeToRoot($path, $folders);
+            $localName = self::resolveLocalFilename($path, $info, $state, $storageDir);
             if (strpos($localName, self::FILE_PREFIX) !== 0) {
                 continue;
+            }
+
+            $targetPath = $storageDir . DIRECTORY_SEPARATOR . $localName;
+            if (file_exists($targetPath) && !isset($state[$path])) {
+                $ownedByOther = false;
+                foreach ($state as $otherPath => $entry) {
+                    if ($otherPath !== $path && isset($entry['local_file']) && $entry['local_file'] === $localName) {
+                        $ownedByOther = true;
+                        break;
+                    }
+                }
+                if ($ownedByOther) {
+                    /* translators: %s: conflicting local snippet filename */
+                    $errors[] = $path . ': ' . sprintf(__('Target filename %s is already tracked by another snippet.', 'easy-code-manager'), $localName);
+                    continue;
+                }
             }
 
             $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
@@ -588,11 +699,11 @@ class GitHubSync
                 continue;
             }
 
-            $targetPath = $storageDir . DIRECTORY_SEPARATOR . $localName;
+            // Read existing local metadata immediately before writing so concurrent edits are not lost during the HTTP fetch.
             $existing = file_exists($targetPath) ? (string) file_get_contents($targetPath) : '';
-            $finalCode = self::buildFluentFile($rawCode, $path, $existing);
+            $finalCode = self::buildFluentFile($rawCode, $path, $existing, $relativePath);
 
-            $validation = Helper::validateCode('PHP', $finalCode);
+            $validation = self::validatePhpSyntax($finalCode);
             if (is_wp_error($validation)) {
                 $errors[] = $path . ': ' . $validation->get_error_message();
                 continue;
@@ -610,6 +721,7 @@ class GitHubSync
             $state[$path] = [
                 'sha'        => $info['sha'],
                 'local_file' => $localName,
+                'local_hash' => sha1($finalCode),
                 'synced_at'  => current_time('mysql'),
             ];
             $synced++;
@@ -618,7 +730,12 @@ class GitHubSync
         update_option(self::OPTION_STATE, $state, false);
 
         if ($synced > 0) {
-            Helper::cacheSnippetIndex();
+            $indexed = Helper::cacheSnippetIndex();
+            if (is_wp_error($indexed)) {
+                $errors[] = $indexed->get_error_message();
+            } elseif ($indexed === false) {
+                $errors[] = __('Failed to rebuild the snippet index.', 'easy-code-manager');
+            }
         }
 
         return [
