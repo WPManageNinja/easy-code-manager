@@ -1,5 +1,5 @@
 <template>
-    <div class="fsnip_ghsync">
+    <div class="fsnip_settings fsnip_ghsync">
         <div class="fsnip_page_bar">
             <h1>{{ $t('GitHub Sync') }}</h1>
             <div class="fsnip_ghsync_bar_actions">
@@ -27,32 +27,34 @@
                 {{ $t('Storage directory is missing or not writable: %s', storageDir) }}
             </div>
 
-            <div v-if="configured" class="fsnip_card fsnip_ghsync_status">
-                <div class="fsnip_ghsync_status_items">
-                    <span class="fsnip_ghsync_repo">
-                        <span class="fsnip_ghsync_dot" :class="connected ? 'is_ok' : 'is_err'" aria-hidden="true"></span>
-                        <strong>{{ savedRepo }}</strong>
-                        <code class="fsnip_setting_code">{{ savedBranch }}</code>
-                    </span>
-                    <span class="fsnip_ghsync_meta">
-                        <template v-if="tokenLocked">{{ $t('Token: wp-config.php') }}</template>
-                        <template v-else-if="hasSavedToken">{{ $t('Token: Saved') }}</template>
-                        <template v-else>{{ $t('Token: None') }}</template>
-                    </span>
-                    <span v-if="connected" class="fsnip_ghsync_meta">
-                        <span v-if="counts.updates > 0" class="fsnip_tag is_error">
-                            <!-- translators: %d: number of snippets with available updates -->
-                            {{ $t('%d update(s)', counts.updates) }}
+            <div v-if="configured" class="fsnip_card">
+                <div class="fsnip_setting fsnip_ghsync_status">
+                    <div class="fsnip_ghsync_status_items">
+                        <span class="fsnip_ghsync_repo">
+                            <span class="fsnip_ghsync_dot" :class="connected ? 'is_ok' : 'is_err'" aria-hidden="true"></span>
+                            <strong>{{ savedRepo }}</strong>
+                            <code class="fsnip_setting_code">{{ savedBranch }}</code>
                         </span>
-                        <span class="fsnip_tag is_neutral">
-                            <!-- translators: %d: number of new remote snippets -->
-                            {{ $t('%d new', counts.new) }}
+                        <span class="fsnip_ghsync_meta">
+                            <template v-if="tokenLocked">{{ $t('Token: wp-config.php') }}</template>
+                            <template v-else-if="hasSavedToken">{{ $t('Token: Saved') }}</template>
+                            <template v-else>{{ $t('Token: None') }}</template>
                         </span>
-                        <span class="fsnip_tag is_success">
-                            <!-- translators: %d: number of snippets already up to date -->
-                            {{ $t('%d up to date', counts.up_to_date) }}
+                        <span v-if="connected" class="fsnip_ghsync_meta">
+                            <span v-if="counts.updates > 0" class="fsnip_tag is_error">
+                                <!-- translators: %d: number of snippets with available updates -->
+                                {{ $t('%d update(s)', counts.updates) }}
+                            </span>
+                            <span class="fsnip_tag is_warning">
+                                <!-- translators: %d: number of new remote snippets -->
+                                {{ $t('%d new', counts.new) }}
+                            </span>
+                            <span class="fsnip_tag is_success">
+                                <!-- translators: %d: number of snippets already up to date -->
+                                {{ $t('%d up to date', counts.up_to_date) }}
+                            </span>
                         </span>
-                    </span>
+                    </div>
                 </div>
             </div>
 
@@ -61,20 +63,21 @@
                            :description="$t('Connect to a public or private GitHub repository containing PHP snippet files.')">
                 <setting-row :title="$t('GitHub repository')"
                              :description="$t('Enter the repository in owner/repo format.')">
-                    <el-input v-model="form.repo" :disabled="!canEdit" placeholder="owner/repo"
-                              :aria-label="$t('GitHub repository')"/>
+                    <el-input v-model="form.repo" class="fsnip_ghsync_input" :disabled="!canEdit"
+                              placeholder="owner/repo" :aria-label="$t('GitHub repository')"/>
                 </setting-row>
                 <setting-row :title="$t('Branch')"
                              :description="$t('The branch to read snippets from.')">
-                    <el-input v-model="form.branch" :disabled="!canEdit" placeholder="main"
-                              :aria-label="$t('Branch')"/>
+                    <el-input v-model="form.branch" class="fsnip_ghsync_input" :disabled="!canEdit"
+                              placeholder="main" :aria-label="$t('Branch')"/>
                 </setting-row>
                 <setting-row :title="$t('Root folder')"
                              :description="$t('Subfolders inside this path are discovered automatically. Leave blank to scan the repository root.')">
-                    <el-input v-model="form.folders" :disabled="!canEdit" placeholder="snippets"
-                              :aria-label="$t('Root folder')"/>
+                    <el-input v-model="form.folders" class="fsnip_ghsync_input" :disabled="!canEdit"
+                              placeholder="snippets" :aria-label="$t('Root folder')"/>
                 </setting-row>
-                <setting-row :title="$t('GitHub token')"
+                <setting-row :stacked="!tokenLocked && hasSavedToken"
+                             :title="$t('GitHub token')"
                              :description="$t('Optional for public repositories. For private repositories use a fine-grained token with Contents read-only access.')">
                     <template #note>
                         <div v-if="tokenLocked" class="fsnip_setting_warning" role="note">
@@ -82,13 +85,16 @@
                         </div>
                     </template>
                     <template v-if="!tokenLocked">
-                        <el-input v-model="form.token" type="password" show-password autocomplete="new-password"
-                                  :disabled="!canEdit || form.clear_token"
-                                  :placeholder="hasSavedToken ? $t('Token saved (leave blank to keep)') : $t('Optional for public repos')"
-                                  :aria-label="$t('GitHub token')"/>
-                        <el-checkbox v-if="hasSavedToken && canEdit" v-model="form.clear_token">
-                            {{ $t('Clear saved token') }}
-                        </el-checkbox>
+                        <div class="fsnip_ghsync_token_row">
+                            <el-input v-model="form.token" class="fsnip_ghsync_input" type="password"
+                                      show-password autocomplete="new-password"
+                                      :disabled="!canEdit || form.clear_token"
+                                      :placeholder="hasSavedToken ? $t('Token saved (leave blank to keep)') : $t('Optional for public repos')"
+                                      :aria-label="$t('GitHub token')"/>
+                            <el-checkbox v-if="hasSavedToken && canEdit" v-model="form.clear_token">
+                                {{ $t('Clear saved token') }}
+                            </el-checkbox>
+                        </div>
                     </template>
                     <code v-else class="fsnip_setting_code">FLUENT_SNIPPETS_GITHUB_TOKEN</code>
                 </setting-row>
@@ -103,7 +109,7 @@
             <settings-card v-if="availableFolders.length > 0"
                            :title="$t('Folders on this site')"
                            :description="$t('Check any folder to hide it from this site sync list.')">
-                <div class="fsnip_ghsync_folders">
+                <div class="fsnip_setting fsnip_ghsync_folders">
                     <el-checkbox v-for="folder in availableFolders" :key="folder.name"
                                  v-model="excludedSelection" :value="folder.name" :disabled="!canEdit">
                         <code class="fsnip_setting_code">{{ folder.name }}</code>
@@ -469,11 +475,24 @@ export default {
 }
 
 .fsnip_ghsync_banner {
-    margin-bottom: 16px;
+    max-width: 936px;
+    margin: 0 auto 20px;
 }
 
 .fsnip_ghsync_status {
-    padding: 14px 20px;
+    border-top: none;
+}
+
+.fsnip_ghsync_input {
+    width: 280px;
+    max-width: 100%;
+}
+
+.fsnip_ghsync_token_row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
 }
 
 .fsnip_ghsync_status_items {
@@ -521,7 +540,7 @@ export default {
 .fsnip_ghsync_card_footer {
     display: flex;
     justify-content: flex-end;
-    padding: 12px 20px;
+    padding: 14px 24px;
     border-top: 1px solid var(--fsnip-border);
     background: var(--fsnip-surface-sunk);
 }
@@ -529,8 +548,9 @@ export default {
 .fsnip_ghsync_folders {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-start;
     gap: 10px 20px;
-    padding: 16px 20px;
+    padding: 16px 24px;
 }
 
 .fsnip_ghsync_list_card {
@@ -543,7 +563,7 @@ export default {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 20px;
+    padding: 14px 24px;
     border-bottom: 1px solid var(--fsnip-border);
     background: var(--fsnip-surface-sunk);
 }
@@ -576,7 +596,7 @@ export default {
 }
 
 .fsnip_ghsync_group_head {
-    padding: 10px 20px;
+    padding: 10px 24px;
     background: var(--fsnip-surface-sunk);
     border-top: 1px solid var(--fsnip-border);
     border-bottom: 1px solid var(--fsnip-border);
@@ -591,7 +611,7 @@ export default {
     grid-template-columns: 32px minmax(0, 1fr) 150px 120px 150px;
     align-items: center;
     gap: 12px;
-    padding: 12px 20px;
+    padding: 12px 24px;
     border-bottom: 1px solid var(--fsnip-border);
     font-size: 13.5px;
 
@@ -624,7 +644,7 @@ export default {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 14px 20px;
+    padding: 14px 24px;
     background: var(--fsnip-surface-sunk);
     border-top: 1px solid var(--fsnip-border);
 }
@@ -637,6 +657,20 @@ export default {
 }
 
 @media (max-width: 782px) {
+    .fsnip_ghsync_card_footer,
+    .fsnip_ghsync_folders,
+    .fsnip_ghsync_toolbar,
+    .fsnip_ghsync_group_head,
+    .fsnip_ghsync_row,
+    .fsnip_ghsync_footer {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .fsnip_ghsync_input {
+        width: 100%;
+    }
+
     .fsnip_ghsync_row {
         grid-template-columns: 28px minmax(0, 1fr);
     }
