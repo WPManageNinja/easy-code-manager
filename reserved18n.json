@@ -5,6 +5,7 @@
   "Route_Title_Edit_Snippet": "Edit snippet",
   "Route_Title_Create_Snippet": "Create new snippet",
   "Route_Title_Settings": "Settings",
+  "Route_Title_GitHub_Sync": "GitHub Sync",
   "Route_Title_About": "About",
   "Settings_Safe_Mode_Rotate_Confirm": "The current Safe Mode URL will stop working immediately. Anywhere you have saved it (a password manager, a runbook, your phone) will need the new one.",
   "Settings_Rest_Authoring_Warning": "Anyone with an admin's Application Password will be able to add and edit snippets, including PHP code, from outside this site.",

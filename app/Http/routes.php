@@ -76,4 +76,9 @@ $router->get('snippets', ['\FluentSnippets\App\Http\Controllers\SnippetsControll
      * rest of the editing surface when file modifications are off.
      */
     ->post('team-plugins/install', ['\FluentSnippets\App\Http\Controllers\TeamPluginsController', 'installPlugin'], $write)
-    ->post('team-plugins/activate', ['\FluentSnippets\App\Http\Controllers\TeamPluginsController', 'activatePlugin'], $write);
+    ->post('team-plugins/activate', ['\FluentSnippets\App\Http\Controllers\TeamPluginsController', 'activatePlugin'], $write)
+    ->get('github-sync', ['\FluentSnippets\App\Http\Controllers\GitHubSyncController', 'getStatus'], $read)
+    ->post('github-sync/refresh', ['\FluentSnippets\App\Http\Controllers\GitHubSyncController', 'refresh'], $read)
+    ->post('github-sync/settings', ['\FluentSnippets\App\Http\Controllers\GitHubSyncController', 'saveSettings'], $write)
+    ->post('github-sync/exclusions', ['\FluentSnippets\App\Http\Controllers\GitHubSyncController', 'saveExclusions'], $write)
+    ->post('github-sync/pull', ['\FluentSnippets\App\Http\Controllers\GitHubSyncController', 'pullSnippets'], $write);
