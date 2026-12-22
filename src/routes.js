@@ -2,6 +2,7 @@ import Dashboard from './components/Dashboard.vue';
 import SnippetEditView from './components/SnippetEditView.vue';
 import CreateSnippet from './components/CreateSnippet.vue';
 import Settings from './components/ConfigSettings.vue';
+import GitHubSync from './components/GitHubSync.vue';
 import About from "./components/About.vue";
 
 /*
@@ -37,6 +38,15 @@ export var routes = [
         meta: {
             active: 'dashboard',
             title: 'Route_Title_Create_Snippet'
+        }
+    },
+    {
+        path: '/github-sync',
+        name: 'github_sync',
+        component: GitHubSync,
+        meta: {
+            active: 'github_sync',
+            title: 'Route_Title_GitHub_Sync'
         }
     },
     {

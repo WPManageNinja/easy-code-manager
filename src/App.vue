@@ -146,6 +146,10 @@ export default {
                     title: this.$t('Snippets')
                 },
                 {
+                    route: 'github_sync',
+                    title: this.$t('GitHub Sync')
+                },
+                {
                     route: 'settings',
                     title: this.$t('Settings')
                 },
