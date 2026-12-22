@@ -311,7 +311,7 @@ class GitHubSync
         return $meta;
     }
 
-    private static function extractDocField($content, $keys)
+    private static function extractDocBlock($content)
     {
         $head = substr(ltrim($content), 0, 4000);
         if (!preg_match('#^(?:<\?php\s*)?/\*\*(.*?)\*/#is', $head, $doc)) {
@@ -320,7 +320,16 @@ class GitHubSync
             }
         }
 
-        $block = $doc[1];
+        return $doc[1];
+    }
+
+    private static function extractDocField($content, $keys)
+    {
+        $block = self::extractDocBlock($content);
+        if ($block === '') {
+            return '';
+        }
+
         foreach ($keys as $key) {
             if (preg_match('/^\s*\*?\s*' . preg_quote($key, '/') . '\s*:\s*(.+)$/im', $block, $m)) {
                 return trim($m[1]);
@@ -381,7 +390,7 @@ class GitHubSync
         $title = self::extractDocField($remoteCode, ['Title', 'Plugin Name']);
         $desc = self::extractDocField($remoteCode, ['Description', 'Usage']);
         $groupDefault = self::pathToGroup($relativePath !== '' ? $relativePath : $remotePath);
-        $runAtDefault = (stripos($remoteCode, 'Admin Only') !== false) ? 'backend' : 'all';
+        $runAtDefault = (stripos(self::extractDocBlock($remoteCode), 'Admin Only') !== false) ? 'backend' : 'all';
 
         $name = !empty($remoteMeta['name']) ? $remoteMeta['name'] : ($title !== '' ? $title : $fallbackName);
         $description = !empty($remoteMeta['description']) ? $remoteMeta['description'] : $desc;
