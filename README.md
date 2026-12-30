@@ -47,3 +47,8 @@ Needs Node 20.19+ or 22.12+ (Vite 8).
 
 ### Building the plugin for WP Repo
 - `sh build.sh --pot` // Build the plugin and regenerate the POT file with WP-CLI
+
+### Security
+
+Found a vulnerability? Report it privately, not in a public issue. The
+[security policy](SECURITY.md) explains how.
